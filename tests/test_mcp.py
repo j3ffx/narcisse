@@ -223,3 +223,23 @@ async def test_stdio_answers_one_line_per_message(monkeypatch: pytest.MonkeyPatc
     assert answers[0]["result"]["protocolVersion"] == mcp.PROTOCOL_VERSIONS[0]
     assert answers[1]["error"]["code"] == -32700
     assert answers[2]["result"] == {}
+
+
+async def test_the_assistant_says_which_language_it_speaks(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A machine in English, a user who chose no language in Narcisse (it follows the browser,
+    # and this process has none): what the assistant reads follows what it says it speaks.
+    monkeypatch.setenv("NARCISSE_LANG", "en")
+    _, traces = await finished_scan(api)
+    await allow(api)
+    narcisse = bridge(api)
+    trace_id = traces[0]["id"]
+
+    _, read = await call(narcisse, "read_trace", trace_id=trace_id)
+    assert read["text"].startswith("What the person declared")
+    _, read = await call(narcisse, "read_trace", trace_id=trace_id, lang="fr")
+    assert read["text"].startswith("Ce que la personne a déclaré")
+    await call(narcisse, "propose_verdict", trace_id=trace_id, verdict="me", reason="Même ville.")
+    [note] = await api.json("GET", f"/entities/{trace_id}/annotations")
+    assert note["prompt"].startswith("Ce que la personne a déclaré")

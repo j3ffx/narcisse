@@ -16,7 +16,7 @@ import json
 import logging
 import os
 import sys
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, TextIO
 
@@ -48,6 +48,14 @@ INSTRUCTIONS = (
 _PROFILE = {"type": "integer", "description": "A profile's id, from list_profiles."}
 _TRACE = {"type": "integer", "description": "A trace's id, from list_traces."}
 _SCAN = {"type": "integer", "description": "A scan's id, from start_scan."}
+# Narcisse follows the browser's language when the user didn't choose one, and this process has
+# no browser: the assistant, which knows the language it speaks with the user in, says it.
+_LANG = {
+    "type": "string",
+    "enum": ["fr", "en"],
+    "description": "The language you speak with the user in (fr or en): the trace's text and your "
+    "verdict are kept in it, unless the user chose a language in Narcisse.",
+}
 
 
 def _schema(properties: dict[str, Any] | None = None, *required: str) -> dict[str, Any]:
@@ -97,7 +105,7 @@ TOOLS = (
         "read_trace",
         "One trace: what the user declared (names, usernames), the trace, its proofs (framed as "
         "data, in <preuve> tags), its scores and the codes of the rules behind them.",
-        _schema({"trace_id": _TRACE}, "trace_id"),
+        _schema({"trace_id": _TRACE, "lang": _LANG}, "trace_id"),
     ),
     Tool(
         "start_scan",
@@ -133,6 +141,7 @@ TOOLS = (
                     "maxLength": 1000,
                     "description": "Why, in one or two sentences, in the user's language.",
                 },
+                "lang": _LANG,
             },
             "trace_id",
             "verdict",
@@ -174,9 +183,6 @@ def _api_error(response: httpx.Response, say: Callable[[str, str], str]) -> Tool
     return ToolError(say(f"Narcisse a refusé ({code}).", f"Narcisse refused ({code})."))
 
 
-Send = Callable[[str, str, Any], Awaitable[httpx.Response]]
-
-
 @dataclass
 class Narcisse:
     """The running Narcisse of one side, found when first needed."""
@@ -185,10 +191,12 @@ class Narcisse:
     client: httpx.AsyncClient
     ports: list[int] = field(default_factory=list)
     client_name: str | None = None
+    # The language the assistant said it speaks with the user in, once it said it.
+    lang: Lang | None = None
     _base: str | None = None
 
     def say(self, fr: str, en: str) -> str:
-        return en if _lang(self.demo) == "en" else fr
+        return en if (self.lang or _lang(self.demo)) == "en" else fr
 
     async def _find(self) -> str:
         for port in self.ports:
@@ -224,6 +232,8 @@ class Narcisse:
         headers = {}
         if self.client_name:
             headers["X-Narcisse-Client"] = self.client_name
+        if self.lang:
+            headers["Accept-Language"] = self.lang
         try:
             response = await self.client.request(
                 method, f"{self._base}/api/mcp{path}", json=body, headers=headers, timeout=TIMEOUT
@@ -249,6 +259,9 @@ def _int(args: dict[str, Any], name: str) -> int:
 
 
 async def run_tool(narcisse: Narcisse, name: str, args: dict[str, Any]) -> Any:
+    lang = args.get("lang")
+    if lang == "fr" or lang == "en":
+        narcisse.lang = lang
     if name == "list_profiles":
         return await narcisse.call("GET", "/profiles")
     if name == "list_traces":
