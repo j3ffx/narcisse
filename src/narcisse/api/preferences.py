@@ -33,6 +33,7 @@ def _out(preferences: Preferences) -> PreferencesOut:
         llm_url=preferences.llm_url,
         llm_key_set=bool(preferences.llm_key),
         llm_remote_ok=preferences.llm_remote_ok,
+        mcp_enabled=preferences.mcp_enabled,
     )
 
 
@@ -76,6 +77,7 @@ async def update_preferences(body: PreferencesPatch, s: ServicesDep) -> Preferen
         "searxng_autostart",
         "llm_provider",
         "llm_remote_ok",
+        "mcp_enabled",
     ):
         if key in changes and changes[key] is None:
             del changes[key]

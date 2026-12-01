@@ -84,6 +84,7 @@ async def test_settings_keep_the_tokens_without_ever_showing_them(
         "llm_url": None,
         "llm_key_set": False,
         "llm_remote_ok": False,
+        "mcp_enabled": False,
     }
     assert await api.json("GET", "/preferences") == nothing
     shown: Any = await api.json(

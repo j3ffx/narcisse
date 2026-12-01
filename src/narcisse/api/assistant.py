@@ -35,6 +35,7 @@ from narcisse.schemas import (
     PullOut,
     TriageOut,
     TryOut,
+    VerdictOut,
 )
 from narcisse.storage.models import Annotation, Entity, Profile, Seed
 
@@ -238,6 +239,39 @@ async def triage(profile_id: int, s: ServicesDep, lang: LangDep) -> TriageOut:
     if ids:
         await s.assistant.ask(ids, "triage", lang=lang)
     return TriageOut(count=len(ids), capped=capped)
+
+
+@router.get("/profiles/{profile_id}/verdicts")
+async def pending_verdicts(profile_id: int, s: ServicesDep) -> list[VerdictOut]:
+    """The verdicts an assistant gave ("me", "not me") that the user hasn't decided on, about
+    traces they haven't reviewed: the latest one per trace, the most exposing trace first."""
+    await _profile_exists(s, profile_id)
+    async with s.db.snapshot() as session:
+        rows = await session.execute(
+            select(Annotation, Entity)
+            .join(Entity, Annotation.entity_id == Entity.id)
+            .where(
+                Annotation.profile_id == profile_id,
+                Annotation.task == "triage",
+                Annotation.state == "done",
+                Annotation.decision == "pending",
+                Entity.status == EntityStatus.UNREVIEWED,
+                Entity.gone_at.is_(None),
+            )
+            .order_by(Annotation.id.desc())
+        )
+        latest: dict[int, VerdictOut] = {}
+        for annotation, entity in rows:
+            if entity.id in latest:
+                continue
+            latest[entity.id] = VerdictOut(
+                annotation=AnnotationOut.model_validate(annotation),
+                entity=EntityOut.model_validate(entity),
+            )
+        found = [
+            v for v in latest.values() if (v.annotation.output or {}).get("verdict") in VERDICTS
+        ]
+        return sorted(found, key=lambda v: (-(v.entity.risk or 0), v.entity.id))
 
 
 @router.patch("/annotations/{annotation_id}")

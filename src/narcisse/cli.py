@@ -558,5 +558,32 @@ def restore(
     )
 
 
+@app.command(
+    "mcp",
+    help=say(
+        "Serveur MCP pour un assistant que tu lances ailleurs (Claude Code, Cursor, LM Studio…) : "
+        "c’est lui qui lance cette commande. Elle parle au Narcisse qui tourne, si tu l’as "
+        "autorisé dans les Réglages.",
+        "MCP server for an assistant you run elsewhere (Claude Code, Cursor, LM Studio…): it runs "
+        "this command itself. It talks to the running Narcisse, if you allowed it in the settings.",
+    ),
+)
+def mcp_(demo: Side = None) -> None:
+    import asyncio
+    import logging
+    import sys
+
+    from narcisse import mcp
+
+    # The standard output carries the protocol: anything else goes to the standard error.
+    logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
+    for stream in (sys.stdin, sys.stdout):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", newline="\n")
+    side = mode.demo_remembered() if demo is None else demo
+    asyncio.run(mcp.serve(side))
+
+
 def main() -> None:
     app()

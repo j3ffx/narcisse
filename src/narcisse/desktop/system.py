@@ -40,6 +40,14 @@ def windowless_python() -> Path:
     return windowless if IS_WINDOWS and windowless.exists() else executable
 
 
+def console_python() -> Path:
+    """python.exe, for a command another program runs with its input and output piped (an MCP
+    client): pythonw.exe has no standard streams of its own."""
+    executable = Path(sys.executable)
+    console = executable.with_name("python.exe")
+    return console if IS_WINDOWS and console.exists() else executable
+
+
 def command(*args: str) -> list[str]:
     """How to run `narcisse <args>` without a console window."""
     return [str(windowless_python()), "-m", "narcisse", *args]

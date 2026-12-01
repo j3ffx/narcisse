@@ -22,6 +22,7 @@ from narcisse.api import (
     entities,
     graph,
     history,
+    mcp,
     passwords,
     preferences,
     profiles,
@@ -216,6 +217,7 @@ def create_app(
     api.include_router(history.router)
     api.include_router(backups.router)
     api.include_router(assistant.router)
+    api.include_router(mcp.router)
 
     @api.post("/client-errors", status_code=204, tags=["meta"])
     async def client_error(body: ClientError) -> Response:

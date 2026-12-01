@@ -353,6 +353,7 @@ class PreferencesOut(Schema):
     llm_url: str | None
     llm_key_set: bool
     llm_remote_ok: bool
+    mcp_enabled: bool
 
 
 class PreferencesPatch(Schema):
@@ -376,6 +377,7 @@ class PreferencesPatch(Schema):
     llm_url: str | None = Field(default=None, max_length=200)
     llm_key: str | None = Field(default=None, max_length=500)
     llm_remote_ok: bool | None = None
+    mcp_enabled: bool | None = None
 
 
 class SearxngOut(Schema):
@@ -667,3 +669,67 @@ class PullOut(Schema):
     completed: int
     total: int
     error_code: str | None
+
+
+# An assistant connected through MCP (`narcisse mcp`)
+
+
+class McpOut(Schema):
+    """Whether an MCP client may connect, and the command a client runs to connect."""
+
+    enabled: bool
+    command: list[str]
+
+
+class McpProfileOut(Schema):
+    id: int
+    name: str
+    kind: ProfileKind
+    traces: int
+    unreviewed: int
+
+
+class McpTraceOut(Schema):
+    id: int
+    kind: EntityKind
+    display: str
+    status: EntityStatus
+    confidence: float | None
+    risk: float | None
+    # The verdict an assistant proposed and the user hasn't decided on yet, if any.
+    proposed: Literal["me", "not_me", "unsure"] | None = None
+
+
+class McpTracesOut(Schema):
+    total: int
+    items: list[McpTraceOut]
+
+
+class McpTraceDetail(McpTraceOut):
+    # The rules behind the scores (their codes), and the text the assistant reads: the names and
+    # user names the profile declares, the trace, its proofs framed as data.
+    reasons: dict[str, list[str]]
+    text: str
+
+
+class McpScanOut(Schema):
+    id: int
+    profile_id: int
+    status: ScanStatus
+    results_count: int
+    runs: int
+    runs_finished: int
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class McpVerdictIn(Schema):
+    verdict: Literal["me", "not_me", "unsure"]
+    reason: str = Field(min_length=1, max_length=1000)
+
+
+class VerdictOut(Schema):
+    """A verdict an assistant proposed, waiting for the user."""
+
+    annotation: AnnotationOut
+    entity: EntityOut

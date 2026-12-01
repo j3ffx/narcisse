@@ -42,6 +42,10 @@ class Preferences:
     llm_key: str | None = None
     # The user agreed that traces they ask about are sent to a provider outside the machine.
     llm_remote_ok: bool = False
+    # An assistant the user runs elsewhere (any MCP client: Claude Code, Cursor, LM Studio…) may
+    # read this side's traces, start scans and propose verdicts, through `narcisse mcp`. Off until
+    # the user ticks it.
+    mcp_enabled: bool = False
 
     @classmethod
     def load(cls, path: Path) -> "Preferences":
