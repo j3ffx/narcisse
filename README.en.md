@@ -48,7 +48,9 @@ or discrediting them. These uses are often illegal, and always against the spiri
 - **Everything stays on your machine**, and nothing there is encrypted: your profiles and tokens can
   be read by whoever has access to your session (only backups can be encrypted). Narcisse runs locally and only listens on `127.0.0.1`. No
   account, no remote server, no telemetry. The only requests that leave go to the sources asked
-  (and to the AI assistant you chose, if you choose one, for the traces you ask it about only).
+  (and to the AI assistant you chose, if you choose one, for the traces you ask it about only). An
+  assistant you plug in yourself through MCP sends what it reads wherever its model runs, if you
+  allowed it.
 - **Passive.** It reads public APIs and pages, open archives and registries. It never pokes a
   service to guess whether you have an account there, never signs in anywhere and never fills in a
   form.
@@ -322,6 +324,25 @@ and changes nothing on its own: a verdict is applied to the trace's status only 
 declared names and usernames, nothing else from your profile). An assistant outside your machine
 (Claude Code, a service, or a server on your local network) receives nothing until you accepted it
 once in Settings.
+
+### Your own assistant, plugged in through MCP
+
+You can also plug into Narcisse an assistant you already use elsewhere: Claude Code, Claude
+Desktop, Cursor, LM Studio, or any client that speaks [MCP](https://modelcontextprotocol.io). It
+can then list your profiles and traces, read their proofs, start and follow scans, and propose
+verdicts ("it's you", "not you", "can't tell"), for instance when you ask it to sort out the false
+positives. It can delete nothing, change none of your settings, and prepare or send nothing.
+
+It stays off until you tick **Assistant connected through MCP** in Settings (the demo and your data
+each have their own box). The section then gives the line to run for Claude Code and the block to
+paste into other clients' configuration; the client runs `narcisse mcp`, which talks to the open
+Narcisse. What the assistant reads goes wherever its model runs: to its provider, or nowhere if it
+is a model on your machine. It reads of a trace the same as the built-in assistant (the trace, its
+proofs, your declared names and usernames).
+
+Its verdicts arrive like the built-in assistant's, with the name the client gives itself and the
+text it read: nothing changes until you accept them, one by one in a trace's detail, or all at
+once with **Proposed verdicts** on the profile's page.
 
 ## Add a source
 

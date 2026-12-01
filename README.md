@@ -51,7 +51,8 @@ discréditer. Ces usages sont souvent illégaux, et toujours contraires à l’e
   compte, pas de serveur distant, aucune télémétrie. Les seules requêtes qui sortent vont vers les
   sources interrogées (et vers l’assistant IA que tu auras choisi, si tu en choisis un, pour
   les seules traces sur lesquelles tu lui poses une question ; vers GitHub une fois par jour, si tu
-  demandes à être prévenu des nouvelles versions).
+  demandes à être prévenu des nouvelles versions). Un assistant que tu branches toi-même par MCP
+  envoie ce qu’il lit là où tourne son modèle, si tu l’as autorisé.
 - **Passif.** Il lit des API et des pages publiques, des archives et des registres ouverts. Il ne
   sollicite jamais un service pour deviner si tu y as un compte, ne se connecte nulle part et ne
   remplit aucun formulaire.
@@ -344,6 +345,26 @@ appliqué au statut de la trace que si tu cliques « Appliquer ». « Voir ce qu
 texte exact avant l’envoi (la trace, ses preuves, tes noms et pseudos déclarés, rien d’autre de ton
 profil). Un assistant hors de ta machine (Claude Code, un service, ou un serveur de ton réseau
 local) ne reçoit rien tant que tu ne l’as pas accepté une fois dans les Réglages.
+
+### Ton propre assistant, branché par MCP
+
+Tu peux aussi brancher sur Narcisse un assistant que tu utilises déjà ailleurs : Claude Code,
+Claude Desktop, Cursor, LM Studio, ou tout client qui parle [MCP](https://modelcontextprotocol.io).
+Il peut alors lister tes profils et tes traces, lire leurs preuves, lancer et suivre des scans, et
+te proposer des verdicts (« c’est toi », « pas toi », « impossible à dire »), par exemple quand tu
+lui demandes de trier les faux positifs. Il ne peut rien supprimer, ni changer tes réglages, ni
+préparer ou envoyer quoi que ce soit.
+
+C’est coupé tant que tu ne coches pas **Assistant connecté par MCP** dans les Réglages (la démo et
+tes données ont chacune leur case). La section donne alors la commande à lancer pour Claude Code et
+le bloc à coller dans la configuration des autres clients ; c’est le client qui lance
+`narcisse mcp`, qui parle au Narcisse ouvert. Ce que l’assistant lit part là où tourne son modèle :
+chez son fournisseur, ou nulle part si c’est un modèle sur ta machine. Il lit d’une trace la même
+chose que l’assistant intégré (la trace, ses preuves, tes noms et pseudos déclarés).
+
+Ses verdicts arrivent comme ceux de l’assistant intégré, avec le nom que le client se donne et le
+texte qu’il a lu : rien ne change tant que tu ne les acceptes pas, un par un dans le détail d’une
+trace, ou tous à la fois avec **Verdicts proposés** sur la page du profil.
 
 ## Ajouter une source
 

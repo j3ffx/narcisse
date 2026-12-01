@@ -16,6 +16,7 @@ uv run narcisse serve            # built UI + API on 127.0.0.1, opens the browse
 uv run narcisse tray             # the same in the background, with a notification-area icon
 uv run narcisse shortcut --demo  # Start menu entry running `narcisse open` (Windows), on the demo side
 uv run narcisse searxng          # the user's own SearXNG with Docker, on 127.0.0.1:8888, then set
+uv run narcisse mcp --demo       # the MCP server an MCP client runs (stdio), relaying to the open one
 npm run check                    # everything CI runs, but gitleaks on the history and the e2e tests
 npm run e2e                      # Playwright against `narcisse serve --demo`, on a temporary data dir
 npm run bench                    # the graph's benchmark (fictitious graphs of 500 to 20,000 traces)
@@ -112,6 +113,14 @@ fixtures, docs, commit messages or commit metadata.
   reads are kept only if written as such in the trace's proofs, and are never traces: the pivot
   never follows them. Narcisse installs no model server; it probes loopback ports for them and
   has Ollama download a model only on the user's confirmed click.
+- **An assistant connected through MCP is opt-in and only proposes.** `narcisse mcp` (stdio, run
+  by the user's MCP client) relays to the running Narcisse's `/api/mcp/*` routes, which refuse
+  (`mcp_off`) until the user ticks `mcp_enabled`, per side. Its tools read profiles, traces and
+  proofs (the same text `llm/tasks.py` gives the built-in assistant), start, follow and cancel
+  scans, and propose verdicts; none deletes, restores, changes a setting or prepares a letter. A
+  verdict is a `triage` annotation (provider `mcp`, the client's self-declared name, the text it
+  read), applied only when the user accepts it. The settings say that what it reads goes wherever
+  its model runs. `narcisse mcp` never starts Narcisse and talks only to the side it was given.
 - **User data lives outside the repository**, in the OS data directory (`platformdirs`), overridable
   with `NARCISSE_DATA_DIR`. Demo mode and `npm run dev` use their own directories (`narcisse-demo`,
   `narcisse-dev`), so fictitious profiles never mix with real ones.
@@ -183,6 +192,8 @@ fixtures, docs, commit messages or commit metadata.
     scan makes, the exposure snapshot taken when a scan ends.
   - `desktop/`: tray, Windows integration, the icon drawn in `art.py` and exported by
     `scripts/make-icons.py`.
+  - `mcp.py`: `narcisse mcp`, the MCP server (JSON-RPC on stdio, written by hand) an assistant
+    the user runs elsewhere starts; `api/mcp.py`: the routes it relays to.
   - `i18n.py`: which language to speak. `notes.py`: the proofs' sentences in both languages.
   - `history.py`: what changed between two scans. `export.py`: a profile's complete export, which the
     UI turns into CSV and HTML in `web/src/lib/report.ts`. `demo_graph.py`: fictitious graphs of

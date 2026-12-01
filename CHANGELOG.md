@@ -4,6 +4,15 @@ Les changements de chaque version de Narcisse, la plus récente en premier. Les 
 [versionnage sémantique](https://semver.org/lang/fr/) : tant qu’ils commencent par 0, l’outil évolue
 encore beaucoup.
 
+## Prochaine version
+
+- Ton propre assistant peut se brancher sur Narcisse par MCP (Claude Code, Claude Desktop, Cursor,
+  LM Studio…) : lister tes profils et tes traces, lire leurs preuves, lancer des scans et te proposer
+  des verdicts. Coupé tant que tu ne le coches pas dans les Réglages ; il ne peut rien supprimer ni
+  changer, et ses verdicts attendent ton accord.
+- « Verdicts proposés », sur la page d’un profil : les avis d’un assistant sur les traces pas encore
+  triées, à accepter un par un ou tous à la fois.
+
 ## 0.5.1 (2026-11-02)
 
 - Une case dans les Réglages, décochée par défaut, pour être prévenu d’une nouvelle version : une
