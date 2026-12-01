@@ -246,6 +246,8 @@ export const fr = {
     llm_letter_changed: () =>
       'La lettre proposée avait perdu les articles de loi de l’originale : elle a été écartée. Réessaie.',
     pull_running: () => 'Un modèle est déjà en cours de téléchargement.',
+    mcp_off: () =>
+      'L’accès par un assistant connecté (MCP) est coupé : coche-le dans les Réglages pour l’ouvrir.',
     pull_failed: () => 'Ollama n’a pas pu télécharger ce modèle. Le détail est dans le journal.',
     ollama_missing: () =>
       'Ollama ne répond pas : installe-le (ollama.com) ou lance-le, puis réessaie.',
@@ -982,6 +984,7 @@ export const fr = {
       local: 'Un modèle sur ta machine',
       openai: 'Un autre service compatible OpenAI',
       demo: 'Assistant de démonstration',
+      mcp: 'Assistant connecté (MCP)',
     },
     names: {
       none: 'Aucun',
@@ -989,6 +992,7 @@ export const fr = {
       local: 'Le modèle local',
       openai: 'Le service',
       demo: 'Assistant de démonstration',
+      mcp: 'Assistant connecté',
     },
     models: {
       haiku: 'Haiku (rapide, économe)',
@@ -1078,6 +1082,38 @@ export const fr = {
     proposed: 'Lettre proposée',
     take: 'Reprendre ce texte',
     restore: 'Revenir au modèle',
+  },
+  verdicts: {
+    button: (count: number) => `Verdicts proposés (${count})`,
+    title: 'Verdicts proposés',
+    intro:
+      'Ce qu’un assistant pense des traces que tu n’as pas encore triées. Rien n’est appliqué tant que tu ne l’acceptes pas.',
+    none: 'Aucun verdict en attente.',
+    loading: 'Chargement des verdicts…',
+    accept: 'Accepter',
+    ignore: 'Ignorer',
+    acceptAll: (count: number) => `Tout accepter (${count})`,
+    accepted: (count: number) =>
+      `${count} verdict${count > 1 ? 's' : ''} appliqué${count > 1 ? 's' : ''}.`,
+    list: 'Verdicts en attente',
+  },
+  mcp: {
+    title: 'Assistant connecté par MCP (facultatif)',
+    intro:
+      'Un assistant que tu utilises ailleurs (Claude Code, Claude Desktop, Cursor, LM Studio…) peut se brancher sur Narcisse par MCP : lister tes profils et tes traces, lire leurs preuves, lancer et suivre des scans, et te proposer des verdicts. Il ne peut rien supprimer, ni changer tes réglages, ni envoyer quoi que ce soit.',
+    where:
+      'Les traces que l’assistant connecté lit partent là où tourne son modèle : chez son fournisseur (Anthropic, OpenAI…), ou nulle part si c’est un modèle sur ta machine.',
+    allow: 'Autoriser un assistant connecté à lire mes traces et à me proposer des verdicts',
+    side: (demo: boolean): string =>
+      demo
+        ? 'Ce réglage vaut pour la démo seulement : tes vraies données ont le leur.'
+        : 'Ce réglage vaut pour tes données seulement : la démo a le sien.',
+    proposals:
+      'Ses verdicts attendent ton accord : sur la page du profil (« Verdicts proposés »), ou dans le détail de chaque trace.',
+    claudeCode: 'Pour le brancher sur Claude Code, lance une fois dans un terminal :',
+    other: 'Ailleurs (Claude Desktop, Cursor, LM Studio…), ajoute-le à sa configuration MCP :',
+    copy: 'Copier',
+    copied: 'Copié.',
   },
   aiLeads: {
     title: 'Suggérées par l’IA',

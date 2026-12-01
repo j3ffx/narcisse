@@ -230,6 +230,8 @@ export const en: Messages = {
     llm_letter_changed: () =>
       'The letter proposed had lost the original’s articles of law: it was set aside. Try again.',
     pull_running: () => 'A model is already downloading.',
+    mcp_off: () =>
+      'Access by a connected assistant (MCP) is off: tick it in the Settings to open it.',
     pull_failed: () => 'Ollama couldn’t download this model. The details are in the log.',
     ollama_missing: () =>
       'Ollama doesn’t answer: install it (ollama.com) or start it, then try again.',
@@ -954,6 +956,7 @@ export const en: Messages = {
       local: 'A model on your machine',
       openai: 'Another OpenAI-compatible service',
       demo: 'Demo assistant',
+      mcp: 'Connected assistant (MCP)',
     },
     names: {
       none: 'None',
@@ -961,6 +964,7 @@ export const en: Messages = {
       local: 'The local model',
       openai: 'The service',
       demo: 'Demo assistant',
+      mcp: 'Connected assistant',
     },
     models: {
       haiku: 'Haiku (fast, thrifty)',
@@ -1050,6 +1054,37 @@ export const en: Messages = {
     proposed: 'Letter proposed',
     take: 'Take this text',
     restore: 'Back to the template',
+  },
+  verdicts: {
+    button: (count: number) => `Proposed verdicts (${count})`,
+    title: 'Proposed verdicts',
+    intro:
+      'What an assistant thinks of the traces you haven’t sorted yet. Nothing is applied until you accept it.',
+    none: 'No verdict waiting.',
+    loading: 'Loading the verdicts…',
+    accept: 'Accept',
+    ignore: 'Ignore',
+    acceptAll: (count: number) => `Accept all (${count})`,
+    accepted: (count: number) => `${count} verdict${count > 1 ? 's' : ''} applied.`,
+    list: 'Verdicts waiting',
+  },
+  mcp: {
+    title: 'Assistant connected through MCP (optional)',
+    intro:
+      'An assistant you use elsewhere (Claude Code, Claude Desktop, Cursor, LM Studio…) can plug into Narcisse through MCP: list your profiles and traces, read their proofs, start and follow scans, and propose verdicts to you. It can delete nothing, change none of your settings, and send nothing.',
+    where:
+      'The traces the connected assistant reads go wherever its model runs: to its provider (Anthropic, OpenAI…), or nowhere if it is a model on your machine.',
+    allow: 'Allow a connected assistant to read my traces and propose verdicts',
+    side: (demo: boolean): string =>
+      demo
+        ? 'This setting is for the demo only: your own data has its own.'
+        : 'This setting is for your data only: the demo has its own.',
+    proposals:
+      'Its verdicts wait for your agreement: on the profile’s page (“Proposed verdicts”), or in each trace’s detail.',
+    claudeCode: 'To plug it into Claude Code, run once in a terminal:',
+    other: 'Elsewhere (Claude Desktop, Cursor, LM Studio…), add it to its MCP configuration:',
+    copy: 'Copy',
+    copied: 'Copied.',
   },
   aiLeads: {
     title: 'Suggested by the AI',

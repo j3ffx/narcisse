@@ -46,6 +46,7 @@ import { cn } from 'cn';
 import { AssistedSearch } from '@/features/search/AssistedSearch';
 import { Leads, PivotDepth, RescanSetting } from './Leads';
 import { ExportMenu } from './ExportMenu';
+import { PendingVerdicts } from '@/features/assistant/PendingVerdicts';
 import { TriageButton } from '@/features/assistant/TriageButton';
 import { Requests } from './Requests';
 import { ScanDiff } from '@/features/scans/ScanDiff';
@@ -103,6 +104,7 @@ export function ProfilePage({ id, tab }: { id: number; tab: ProfileTab }) {
         <div className="flex gap-2">
           <StartScanDialog profile={data} />
           <TriageButton profileId={id} />
+          <PendingVerdicts profileId={id} />
           <ExportMenu profileId={id} />
           <DeleteProfile id={id} name={data.name} />
         </div>

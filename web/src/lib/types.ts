@@ -399,6 +399,8 @@ export interface Preferences {
   llm_key_set: boolean;
   /** The user agreed that what they ask about leaves the machine. */
   llm_remote_ok: boolean;
+  /** An assistant connected through MCP may read this side's traces and propose verdicts. */
+  mcp_enabled: boolean;
 }
 
 /** The user's SearXNG: Docker present, an instance answering, and how a launch is going. */
@@ -426,9 +428,18 @@ export interface PreferencesChanges {
   llm_url?: string | null;
   llm_key?: string | null;
   llm_remote_ok?: boolean;
+  mcp_enabled?: boolean;
 }
 
 export type AssistantProvider = 'none' | 'claude_code' | 'local' | 'openai' | 'demo';
+/** Who answered: the built-in assistant's provider, or an assistant connected through MCP. */
+export type AnnotationProvider = AssistantProvider | 'mcp';
+
+/** Whether an assistant connected through MCP may connect, and the command it runs. */
+export interface McpState {
+  enabled: boolean;
+  command: string[];
+}
 
 /** The assistant the user chose, and whether it can answer now. */
 export interface AssistantStatus {
@@ -453,7 +464,7 @@ export interface Annotation {
   id: number;
   entity_id: number;
   task: AnnotationTask;
-  provider: AssistantProvider;
+  provider: AnnotationProvider;
   model: string | null;
   prompt: string;
   output: Record<string, unknown> | null;
@@ -464,6 +475,12 @@ export interface Annotation {
   decision: 'pending' | 'accepted' | 'dismissed';
   created_at: string;
   finished_at: string | null;
+}
+
+/** A verdict an assistant gave about a trace the user hasn't reviewed, waiting for them. */
+export interface PendingVerdict {
+  annotation: Annotation;
+  entity: Entity;
 }
 
 /** What this machine can run, the model that suits it, and the model servers running. */

@@ -162,18 +162,21 @@ function apply(client: QueryClient, event: LiveEvent) {
     case 'annotation.updated':
       annotated(client, event.data);
       void client.invalidateQueries({ queryKey: keys.triage(event.data.profile_id) });
+      void client.invalidateQueries({ queryKey: keys.verdicts(event.data.profile_id) });
       if (event.data.task === 'leads')
         void client.invalidateQueries({ queryKey: keys.aiLeads(event.data.profile_id) });
       break;
     case 'annotation.deleted':
       unannotated(client, event.data.entity_id, event.data.id);
       void client.invalidateQueries({ queryKey: keys.triage(event.data.profile_id) });
+      void client.invalidateQueries({ queryKey: keys.verdicts(event.data.profile_id) });
       break;
     case 'entity.updated':
       reviewed(client, event.data);
       // Its scores' reasons, if its detail is open; the leads, which follow its scores.
       void client.invalidateQueries({ queryKey: keys.entity(event.data.id) });
       void client.invalidateQueries({ queryKey: keys.leads(event.data.profile_id) });
+      void client.invalidateQueries({ queryKey: keys.verdicts(event.data.profile_id) });
       break;
   }
 }

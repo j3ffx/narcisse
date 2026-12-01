@@ -1,14 +1,14 @@
 import { lazy, num, t } from '@/i18n';
 // The assistant's words and how its answers sit in the cache. Pure functions, tested in
 // assistant.test.ts.
-import type { Annotation, AnnotationTask, AssistantProvider, Verdict } from './types';
+import type { Annotation, AnnotationProvider, AnnotationTask, Verdict } from './types';
 
-export const PROVIDER_LABELS: Record<AssistantProvider, string> = lazy(
+export const PROVIDER_LABELS: Record<AnnotationProvider, string> = lazy(
   () => t().assistant.providers,
 );
 
 /** The provider's short name, as answers name it. */
-export const PROVIDER_NAMES: Record<AssistantProvider, string> = lazy(() => t().assistant.names);
+export const PROVIDER_NAMES: Record<AnnotationProvider, string> = lazy(() => t().assistant.names);
 
 export const MODEL_LABELS: Record<string, string> = lazy(() => t().assistant.models);
 

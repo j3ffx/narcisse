@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import { Pending } from '@/components/Pending';
 import { AssistantSettings } from '@/features/assistant/AssistantSettings';
+import { McpSettings } from '@/features/assistant/McpSettings';
 import { Backups } from './Backups';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -62,6 +63,7 @@ export function SettingsPage() {
           />
           <AdultSites excluded={preferences.data.exclude_adult} />
           <AssistantSettings preferences={preferences.data} />
+          <McpSettings enabled={preferences.data.mcp_enabled} />
           <Backups />
         </>
       )}

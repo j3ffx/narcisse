@@ -22,6 +22,7 @@ import {
   useAsk,
   useAssistant,
   useDeleteAnnotation,
+  usePreferences,
   usePrompt,
   useUpdateAnnotation,
 } from '@/lib/queries';
@@ -38,13 +39,16 @@ const TEXTAREA =
   'w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30';
 
 /** The assistant's part of a trace's panel: ask it, see what is sent, read its answers. Shown
- * only once the user chose an assistant. */
+ * once the user chose an assistant, or allowed one connected through MCP (its verdicts show
+ * here; it is asked from elsewhere). */
 export function TraceAssistant({ profileId, entity }: { profileId: number; entity: Entity }) {
   const status = useAssistant();
+  const preferences = usePreferences();
   const on = status.data !== undefined && status.data.provider !== 'none';
-  const annotations = useAnnotations(entity.id, on);
+  const connected = preferences.data?.mcp_enabled === true;
+  const annotations = useAnnotations(entity.id, on || connected);
   const titleId = useId();
-  if (!status.data || !on) return null;
+  if (!status.data || !(on || connected)) return null;
   const list = annotations.data ?? [];
   const blocked = status.data.remote && !status.data.remote_ok;
   return (
@@ -53,7 +57,7 @@ export function TraceAssistant({ profileId, entity }: { profileId: number; entit
         <SparklesIcon aria-hidden className="size-4" />
         {t().aiPanel.title}
       </h3>
-      {blocked ? (
+      {!on ? null : blocked ? (
         <p className="text-sm text-muted-foreground">
           {t().aiPanel.blocked(PROVIDER_LABELS[status.data.provider])}{' '}
           <Link href="/reglages" className="underline underline-offset-2">

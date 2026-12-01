@@ -18,6 +18,8 @@ import type {
   AiLead,
   LetterRequest,
   MachineInfo,
+  McpState,
+  PendingVerdict,
   ModelPull,
   Annotation,
   AnnotationTask,
@@ -81,6 +83,8 @@ export const keys = {
   assistant: ['assistant'] as const,
   annotations: (entityId: number) => ['annotations', entityId] as const,
   triage: (profileId: number) => ['triage', profileId] as const,
+  verdicts: (profileId: number) => ['verdicts', profileId] as const,
+  mcp: ['mcp'] as const,
   aiLeads: (profileId: number) => ['ai-leads', profileId] as const,
   pull: ['model-pull'] as const,
 };
@@ -562,6 +566,7 @@ export function useUpdatePreferences() {
     onSuccess: (preferences) => {
       client.setQueryData(keys.preferences, preferences);
       void client.invalidateQueries({ queryKey: keys.assistant });
+      void client.invalidateQueries({ queryKey: keys.mcp });
     },
     onError: failed,
   });
@@ -582,6 +587,17 @@ export function useTryAssistant() {
     onError: failed,
   });
 }
+
+/** Whether an assistant connected through MCP may connect, and the command it runs. */
+export const useMcp = () => useQuery({ queryKey: keys.mcp, queryFn: () => get<McpState>('/mcp') });
+
+/** The verdicts an assistant gave that wait for the user, the most exposing trace first. */
+export const usePendingVerdicts = (profileId: number, enabled = true) =>
+  useQuery({
+    queryKey: keys.verdicts(profileId),
+    queryFn: () => get<PendingVerdict[]>(`/profiles/${profileId}/verdicts`),
+    enabled,
+  });
 
 export const useAnnotations = (entityId: number, enabled = true) =>
   useQuery({
