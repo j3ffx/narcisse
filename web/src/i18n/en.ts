@@ -124,6 +124,7 @@ export const en: Messages = {
     ['officers', (c) => n(c, 'officer', 'officers')],
     ['notices', (c) => `${n(c, 'notice', 'notices')} in the BODACC`],
     ['results', (c) => n(c, 'result', 'results')],
+    ['namesakes', (c) => `${c} set aside (a namesake with a longer name)`],
     ['robots', (c) => `${n(c, 'page', 'pages')} excluded by robots.txt`],
   ],
   categories: {

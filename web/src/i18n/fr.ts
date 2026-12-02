@@ -136,6 +136,7 @@ export const fr = {
     ['officers', (n) => `${n} dirigeant${n > 1 ? 's' : ''}`],
     ['notices', (n) => `${n} annonce${n > 1 ? 's' : ''} au BODACC`],
     ['results', (n) => `${n} résultat${n > 1 ? 's' : ''}`],
+    ['namesakes', (n) => `${n} écarté${n > 1 ? 's' : ''} (un homonyme au nom plus long)`],
     ['robots', (n) => `${n} page${n > 1 ? 's' : ''} exclue${n > 1 ? 's' : ''} par robots.txt`],
   ] as [string, (n: number) => string][],
   categories: {

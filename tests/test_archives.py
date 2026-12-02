@@ -13,7 +13,7 @@ from narcisse import cli, searxng
 from narcisse.config import Settings
 from narcisse.domain import EntityKind
 from narcisse.engine.plugin import SourceUnavailable, Target
-from narcisse.modules.searxng import SearXNG, mentions
+from narcisse.modules.searxng import SearXNG, longer_names, mentions
 from narcisse.modules.wayback import CDX, Wayback, notable
 from narcisse.preferences import Preferences
 from tests.conftest import ApiFactory
@@ -205,6 +205,51 @@ async def test_a_domain_is_searched_outside_of_itself(http_client: httpx.AsyncCl
     )
     assert route.calls[0].request.url.params["q"] == '"jeanne-exemple.fr" -site:jeanne-exemple.fr'
     assert [f.value for f in findings] == ["https://annuaire.example.org/sites"]
+
+
+def test_a_longer_name_is_told_from_a_mention() -> None:
+    name = target(EntityKind.NAME, "Élodie Exemple")
+    assert longer_names(name, {"content": "Elodie Exemple Martin a commenté"}) == {"martin"}
+    assert longer_names(name, {"title": "Élodie Exemple Martin (@jem)"}) == {"martin"}
+    # One mention that ends there is enough to keep the page as it is.
+    assert not longer_names(name, {"content": "Élodie Exemple. Elodie Exemple Martin"})
+    assert not longer_names(name, {"content": "Élodie Exemple a laissé un avis"})
+    assert not longer_names(name, {"content": "Anniversaire de Élodie Exemple · club"})
+    assert not longer_names(target(EntityKind.USERNAME, "jexemple"), {"content": "jexemple Bob"})
+
+
+@respx.mock
+async def test_a_namesake_with_a_longer_name_is_set_aside(http_client: httpx.AsyncClient) -> None:
+    # Ten pages where a namesake with a longer name commented filled a user's scan (2026-12-02).
+    def page(url: str, content: str) -> dict[str, Any]:
+        return {"url": url, "title": "Un article", "content": content}
+
+    respx.get(f"{INSTANCE}/search").mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json=results(
+                    *(
+                        page(f"https://social.example.net/post/{i}", "Jeanne Exemple Martin. Bravo")
+                        for i in range(3)
+                    ),
+                    page("https://photos.example.org/1", "#famille Jeanne Exemple Paul Exemple"),
+                    page("https://avis.example.com/1", "Jeanne Exemple. Très bon accueil"),
+                ),
+            ),
+            httpx.Response(200, json=results()),
+        ]
+    )
+    module = SearXNG()
+    ctx = FakeContext(module, http_client, preferences=WITH_INSTANCE)
+    findings = await run(module, ctx, target(EntityKind.NAME, "Jeanne Exemple"))
+
+    # The plain mention streams at once; the longer name seen once is kept at the end.
+    assert [f.value for f in findings] == [
+        "https://avis.example.com/1",
+        "https://photos.example.org/1",
+    ]
+    assert ctx.notes == {"results": 5, "found": 2, "namesakes": 3}
 
 
 def test_a_phone_is_found_however_it_is_written() -> None:
