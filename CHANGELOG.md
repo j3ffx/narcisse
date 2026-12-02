@@ -12,6 +12,12 @@ encore beaucoup.
   changer, et ses verdicts attendent ton accord.
 - « Verdicts proposés », sur la page d’un profil : les avis d’un assistant sur les traces pas encore
   triées, à accepter un par un ou tous à la fois.
+- Moins de fausses pistes :
+  - pour un sous-domaine d’hébergeur (`toi.pages.dev`), les coordonnées du titulaire du domaine
+    parent (Google…) ne sont plus prises pour les tiennes ;
+  - la recherche web écarte un homonyme au nom plus long (« Jeanne Exemple Martin ») quand il
+    revient sur plusieurs pages ;
+  - l’adresse d’une entreprise à ton nom n’est plus jugée plus sûre que l’entreprise elle-même.
 
 ## 0.5.1 (2026-11-02)
 
