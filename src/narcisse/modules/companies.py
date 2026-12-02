@@ -229,8 +229,10 @@ class Companies(SourceModule):
                 kind=EntityKind.ADDRESS,
                 value=office,
                 relation="registered_office",
-                # A sole trader's registered office is often their home.
-                confidence=confidence if officer is not None else min(0.5, confidence + 0.1),
+                # No surer than the company it belongs to: a namesake's office must not outrank
+                # it (seen on real data, 2026-12-02). That a sole trader's office is often their
+                # home, an address's risk already says.
+                confidence=confidence,
                 url=f"{SHEET}{siren}",
                 note=note("registered_office", name=name),
                 via=(EntityKind.ORGANIZATION, value),
