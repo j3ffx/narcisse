@@ -155,10 +155,16 @@ async def test_a_subdomain_is_looked_up_through_its_parent(http_client: httpx.As
         FakeContext(module, http_client),
         target(EntityKind.DOMAIN, "blog.jeanne-exemple.fr"),
     )
-    assert found(findings)[1] == (EntityKind.ORGANIZATION, "registrant", "Hébergement Exemple")
-    # The parent's holder is seldom the user (a hosting service, a blog platform…).
-    assert findings[1].confidence == 0.2
-    assert "domaine parent de blog.jeanne-exemple.fr" in said(findings[1])
+    # The parent's holder runs it (a hosting service, a blog platform…): not taken for the user,
+    # who would have declared the parent if it were theirs (Google for pages.dev, 2026-12-02).
+    assert found(findings) == [(EntityKind.ORGANIZATION, "registered_with", "Bureau Exemple SAS")]
+    assert said(findings[0]).startswith(
+        "jeanne-exemple.fr (domaine parent de blog.jeanne-exemple.fr)"
+    )
+    assert said(findings[0]).endswith(
+        "Coordonnées du titulaire : publiées, mais ce sont celles de qui gère le domaine parent, "
+        "pas les tiennes."
+    )
 
 
 @respx.mock

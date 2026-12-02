@@ -152,7 +152,11 @@ def _fr_registration(p: Mapping[str, Any]) -> str:
     dates = (f" le {p['created']}" if p.get("created") else "") + (
         f", expire le {p['expires']}" if p.get("expires") else ""
     )
-    shown = {"shown": "publiées", "hidden": "masquées"}.get(p.get("contacts", ""), "absentes")
+    shown = {
+        "shown": "publiées",
+        "hidden": "masquées",
+        "parent": "publiées, mais ce sont celles de qui gère le domaine parent, pas les tiennes",
+    }.get(p.get("contacts", ""), "absentes")
     return (
         f"{intro} est enregistré chez {p['registrar']}{dates}. Coordonnées du titulaire : {shown}."
     )
@@ -163,7 +167,11 @@ def _en_registration(p: Mapping[str, Any]) -> str:
     dates = (f" on {p['created']}" if p.get("created") else "") + (
         f", expiring on {p['expires']}" if p.get("expires") else ""
     )
-    shown = {"shown": "published", "hidden": "hidden"}.get(p.get("contacts", ""), "absent")
+    shown = {
+        "shown": "published",
+        "hidden": "hidden",
+        "parent": "published, but they belong to whoever runs the parent domain, not to you",
+    }.get(p.get("contacts", ""), "absent")
     return f"{intro} is registered with {p['registrar']}{dates}. Holder's contact details: {shown}."
 
 

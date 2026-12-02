@@ -397,6 +397,10 @@ class Registration(SourceModule):
         parent = name != target.normalized
         child = target.normalized if parent else None
         shown = "shown" if record.contacts else "hidden" if record.hidden else "absent"
+        if parent and record.contacts:
+            # A parent domain's holder is whoever runs it (a hosting service: Google for
+            # pages.dev), not the user: they would have declared the parent if it were theirs.
+            shown = "parent"
         if record.registrar:
             yield Finding(
                 kind=EntityKind.ORGANIZATION,
@@ -417,14 +421,15 @@ class Registration(SourceModule):
                     k: v for k, v in (("created", record.created), ("expires", record.expires)) if v
                 },
             )
+        if parent:
+            return
         for (kind, value), roles in record.contacts.items():
             relation, _, confidence = ROLES[roles[0]]
             yield Finding(
                 kind=kind,
                 value=value,
                 relation=relation,
-                # Details of a parent domain (a hosting service's) are seldom the user's.
-                confidence=0.2 if parent else confidence,
+                confidence=confidence,
                 url=url,
                 note=note("registry_contact", roles=list(roles), domain=name, child=child),
             )
