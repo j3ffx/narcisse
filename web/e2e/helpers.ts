@@ -25,6 +25,27 @@ export async function startScanFromUi(page: Page, profileId: number): Promise<vo
   await expect(page).toHaveURL(/\/scans\/\d+$/);
 }
 
+/**
+ * Holds the requests to `url` until the returned function lets them through: what the page shows
+ * meanwhile can only come from the page itself (an optimistic update), whatever the machine's
+ * speed, where a short timeout would fail on a busy one.
+ */
+export async function holdRequests(page: Page, url: string): Promise<() => Promise<void>> {
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  const passed: Promise<void>[] = [];
+  await page.route(url, (route) => {
+    const through = released.then(() => route.continue());
+    passed.push(through);
+    return through;
+  });
+  return async () => {
+    release();
+    await Promise.all(passed); // before unrouting, which would let them through a second time
+    await page.unroute(url);
+  };
+}
+
 export const results = (page: Page) => page.getByTestId('result');
 export const run = (page: Page, kind: string) => page.getByTestId('run').filter({ hasText: kind });
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { demoProfile, LONG_WAIT, results, run, startScanFromUi } from './helpers';
+import { demoProfile, holdRequests, LONG_WAIT, results, run, startScanFromUi } from './helpers';
 
 test('a profile is created and given seeds from the UI', async ({ page }) => {
   await page.goto('/');
@@ -49,9 +49,11 @@ test('pause and resume answer at once and hold across a reload', async ({ page, 
   await startScanFromUi(page, id);
   await expect(results(page).first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Pause' }).click();
   // Optimistic: shown before the server answers.
-  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible({ timeout: 100 });
+  const release = await holdRequests(page, '**/api/scans/*/pause');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+  await release();
   await expect(page.getByRole('heading', { name: /Scan/ }).getByText('En pause')).toBeVisible();
 
   // The browser goes away and comes back: same state.
@@ -74,8 +76,10 @@ test('a scan is cancelled from the activity centre', async ({ page, request }) =
   await page.getByRole('button', { name: /Activité/ }).click();
   const card = page.getByTestId('activity-scan').filter({ hasText: 'Jeanne Exemple (annulation)' });
   await card.getByRole('button', { name: 'Annuler' }).click();
+  const release = await holdRequests(page, '**/api/scans/*/cancel');
   await page.getByRole('button', { name: 'Annuler le scan' }).click();
-  await expect(card.getByText('Annulé').first()).toBeVisible({ timeout: 100 });
+  await expect(card.getByText('Annulé').first()).toBeVisible();
+  await release();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: /Scan/ }).getByText('Annulé')).toBeVisible();
 });
@@ -115,8 +119,10 @@ test('a trace marked "not me" leaves the list, and the choice holds', async ({ p
   const first = results(page).first();
   const value = await first.getByTestId('result-value').innerText();
 
+  const release = await holdRequests(page, '**/api/entities/*');
   await first.getByRole('button', { name: 'Pas moi' }).click();
-  await expect(results(page).filter({ hasText: value })).toHaveCount(0, { timeout: 100 });
+  await expect(results(page).filter({ hasText: value })).toHaveCount(0);
+  await release();
 
   await page.getByLabel('Afficher les « pas moi »').check();
   const back = results(page).filter({ hasText: value }).first();
