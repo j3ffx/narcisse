@@ -17,7 +17,14 @@ encore beaucoup.
     parent (Google…) ne sont plus prises pour les tiennes ;
   - la recherche web écarte un homonyme au nom plus long (« Jeanne Exemple Martin ») quand il
     revient sur plusieurs pages ;
-  - l’adresse d’une entreprise à ton nom n’est plus jugée plus sûre que l’entreprise elle-même.
+  - l’adresse d’une entreprise à ton nom n’est plus jugée plus sûre que l’entreprise elle-même ;
+  - le numéro de téléphone que tu déclares ne compte plus comme exposé tant qu’aucune source ne l’a
+    trouvé en ligne : le lire sur ta machine ne le publie pas.
+- Une source qui demande d’attendre plus d’une demi-heure (archive.org le fait parfois pendant des
+  heures) abandonne au lieu de bloquer la fin du scan ; tu peux la relancer plus tard.
+- Les comptes par pseudo ne passent plus par les formulaires d’inscription ni par les pages « ce
+  pseudo est-il libre ? » de 22 sites (X, Discord, WordPress, Roblox…) : Narcisse ne lit que ce qui
+  est public.
 
 ## 0.5.1 (2026-11-02)
 
