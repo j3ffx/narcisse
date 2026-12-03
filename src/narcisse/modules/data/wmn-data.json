@@ -800,20 +800,6 @@
    "cat": "social"
   },
   {
-   "name": "BoardGameGeek",
-   "uri_check": "https://api.geekdo.com/api/accounts/validate/username?username={account}",
-   "uri_pretty": "https://boardgamegeek.com/user/{account}",
-   "e_code": 200,
-   "e_string": "\"message\":\"Sorry, this username is already taken.\"",
-   "m_string": "\"isValid\":true",
-   "m_code": 200,
-   "known": [
-    "ntrautner",
-    "Petdoc"
-   ],
-   "cat": "gaming"
-  },
-  {
    "name": "Bookcrossing",
    "uri_check": "https://www.bookcrossing.com/mybookshelf/{account}",
    "e_code": 200,
@@ -912,27 +898,6 @@
     "honey"
    ],
    "cat": "social"
-  },
-  {
-   "name": "Buy Me a Coffee",
-   "uri_check": "https://app.buymeacoffee.com/api/v1/check_availability",
-   "uri_pretty": "https://buymeacoffee.com/{account}",
-   "post_body": "{\"project_slug\":\"{account}\"}",
-   "headers": {
-    "Content-Type": "application/json"
-   },
-   "e_code": 200,
-   "e_string": "\"available\":false",
-   "m_string": "\"available\":true",
-   "m_code": 200,
-   "known": [
-    "freebird",
-    "robinwong"
-   ],
-   "cat": "finance",
-   "protection": [
-    "cloudflare"
-   ]
   },
   {
    "name": "BuzzFeed",
@@ -1389,27 +1354,6 @@
    "cat": "coding"
   },
   {
-   "name": "COLOURlovers",
-   "uri_check": "https://www.colourlovers.com/ajax/check-username-availability",
-   "uri_pretty": "https://www.colourlovers.com/lover/{account}",
-   "post_body": "userName={account}",
-   "headers": {
-    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
-   },
-   "e_code": 200,
-   "e_string": "\"_status\":\"unavailable\"",
-   "m_string": "\"_status\":\"available\"",
-   "m_code": 200,
-   "known": [
-    "timanttimaarit",
-    "tsoloweyko"
-   ],
-   "cat": "hobby",
-   "protection": [
-    "cloudflare"
-   ]
-  },
-  {
    "name": "Commudle",
    "uri_check": "https://json.commudle.com/api/v2/users?username={account}",
    "uri_pretty": "https://www.commudle.com/users/{account}",
@@ -1830,23 +1774,6 @@
    "cat": "social"
   },
   {
-   "name": "Discord (User)",
-   "uri_check": "https://discord.com/api/v9/unique-username/username-attempt-unauthed",
-   "post_body": "{\"username\":\"{account}\"}",
-   "headers": {
-    "Content-Type": "application/json"
-   },
-   "e_code": 200,
-   "e_string": "\"taken\":true",
-   "m_string": "\"taken\":false",
-   "m_code": 200,
-   "known": [
-    "test",
-    "web"
-   ],
-   "cat": "social"
-  },
-  {
    "name": "Discourse",
    "uri_check": "https://meta.discourse.org/u/{account}/summary.json",
    "uri_pretty": "https://meta.discourse.org/u/{account}",
@@ -2151,24 +2078,6 @@
    "cat": "shopping"
   },
   {
-   "name": "Electrobel",
-   "uri_check": "https://be.electrobel.org/register.ajax",
-   "uri_pretty": "https://be.electrobel.org/{account}",
-   "post_body": "action=checkUsername&username={account}",
-   "headers": {
-    "Content-Type": "application/x-www-form-urlencoded"
-   },
-   "e_code": 200,
-   "e_string": "\"html\":\"Username exists<br\\/>Please choose another\"",
-   "m_string": "\"html\":\"Name is available\"",
-   "m_code": 200,
-   "known": [
-    "wixel",
-    "Gloomer"
-   ],
-   "cat": "social"
-  },
-  {
    "name": "EPORNER",
    "uri_check": "https://www.eporner.com/xhr/check/",
    "uri_pretty": "https://www.eporner.com/profile/{account}/",
@@ -2435,24 +2344,6 @@
    "known": [
     "scott-norris",
     "mary-helmreich"
-   ],
-   "cat": "shopping"
-  },
-  {
-   "name": "Fiverr",
-   "uri_check": "https://www.fiverr.com/validate_username",
-   "uri_pretty": "https://www.fiverr.com/{account}",
-   "post_body": "{\"username\": \"{account}\"}",
-   "headers": {
-    "Content-Type": "application/json"
-   },
-   "e_code": 201,
-   "e_string": "\"errorKeys\":[[\"username\",\"user_taken\"]]",
-   "m_string": "\"status\":\"success\"",
-   "m_code": 201,
-   "known": [
-    "yellowdd",
-    "samanvay"
    ],
    "cat": "shopping"
   },
@@ -4368,20 +4259,6 @@
    "cat": "social"
   },
   {
-   "name": "LevelBlue",
-   "uri_check": "https://otx.alienvault.com/otxapi/auth/validate?username={account}",
-   "uri_pretty": "https://otx.alienvault.com/user/{account}/pulses",
-   "e_code": 400,
-   "e_string": "\"username\": [\"This username is already taken\"]",
-   "m_string": "{}",
-   "m_code": 200,
-   "known": [
-    "BotnetExposer",
-    "jamesbrine"
-   ],
-   "cat": "social"
-  },
-  {
    "name": "Liberapay",
    "uri_check": "https://liberapay.com/{account}",
    "e_code": 200,
@@ -5005,20 +4882,6 @@
     "kimberlm"
    ],
    "cat": "tech"
-  },
-  {
-   "name": "Minds",
-   "uri_check": "https://www.minds.com/api/v3/register/validate?username={account}",
-   "uri_pretty": "https://www.minds.com/{account}/",
-   "e_code": 200,
-   "e_string": "\"valid\":false",
-   "m_string": "\"valid\":true",
-   "m_code": 200,
-   "known": [
-    "gigan996",
-    "mindsgaming"
-   ],
-   "cat": "social"
   },
   {
    "name": "Minecraft List",
@@ -6142,27 +6005,6 @@
    "cat": "misc"
   },
   {
-   "name": "Pikabu",
-   "uri_check": "https://pikabu.ru/ajax.php",
-   "uri_pretty": "https://pikabu.ru/@{account}",
-   "post_body": "route=signup/check-username&username={account}",
-   "headers": {
-    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
-   },
-   "e_code": 200,
-   "e_string": "\"result\":false",
-   "m_string": "\"result\":true",
-   "m_code": 200,
-   "known": [
-    "igor01",
-    "serguei"
-   ],
-   "cat": "social",
-   "protection": [
-    "ddos-guard"
-   ]
-  },
-  {
    "name": "Pillowfort",
    "uri_check": "https://www.pillowfort.social/{account}/json/?p=1",
    "uri_pretty": "https://www.pillowfort.social/{account}",
@@ -6510,24 +6352,6 @@
    "cat": "business"
   },
   {
-   "name": "PromoDJ",
-   "uri_check": "https://promodj.com/ajax/register.html?lang=en",
-   "uri_pretty": "https://promodj.com/{account}",
-   "post_body": "kind=nick&value={account}",
-   "headers": {
-    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
-   },
-   "e_code": 200,
-   "e_string": "Address you entered is already taken",
-   "m_string": "The address is free, it's great;)",
-   "m_code": 200,
-   "known": [
-    "sekoy",
-    "vovasmallny"
-   ],
-   "cat": "music"
-  },
-  {
    "name": "Pronouns.page",
    "uri_check": "https://pronouns.page/api/profile/get/{account}?version=2",
    "uri_pretty": "https://pronouns.page/@{account}",
@@ -6605,23 +6429,6 @@
     "kowalski"
    ],
    "cat": "social"
-  },
-  {
-   "name": "Quizlet",
-   "uri_check": "https://quizlet.com/webapi/3.2/users/check-username?username={account}",
-   "uri_pretty": "https://quizlet.com/user/{account}/sets",
-   "e_code": 200,
-   "e_string": "\"identifier\":\"username_is_taken\"",
-   "m_string": "\"success\":true",
-   "m_code": 200,
-   "known": [
-    "Rita426",
-    "Muyao_531"
-   ],
-   "cat": "hobby",
-   "protection": [
-    "cloudflare"
-   ]
   },
   {
    "name": "Quora",
@@ -6815,20 +6622,6 @@
    "cat": "gaming"
   },
   {
-   "name": "Roblox",
-   "uri_check": "https://auth.roblox.com/v1/usernames/validate?username={account}&birthday=2019-12-31T23:00:00.000Z",
-   "uri_pretty": "https://www.roblox.com/search/users?keyword={account}",
-   "e_code": 200,
-   "e_string": "Username is already in use",
-   "m_string": "Username is valid",
-   "m_code": 200,
-   "known": [
-    "LeetPawn",
-    "elephant459"
-   ],
-   "cat": "gaming"
-  },
-  {
    "name": "RoutineHub",
    "uri_check": "https://routinehub.co/user/{account}",
    "e_code": 200,
@@ -6987,20 +6780,6 @@
     "Benjism89"
    ],
    "cat": "social"
-  },
-  {
-   "name": "Scratch",
-   "uri_check": "https://api.scratch.mit.edu/accounts/checkusername/{account}/",
-   "uri_pretty": "https://scratch.mit.edu/users/{account}/",
-   "e_code": 200,
-   "e_string": "\"msg\":\"username exists\"",
-   "m_string": "\"msg\":\"valid username\"",
-   "m_code": 200,
-   "known": [
-    "griffpatch",
-    "-Zaire-"
-   ],
-   "cat": "coding"
   },
   {
    "name": "Scribd (Document)",
@@ -7575,24 +7354,6 @@
    "cat": "gaming"
   },
   {
-   "name": "Steemit",
-   "uri_check": "https://signup.steemit.com/api/check_username",
-   "uri_pretty": "https://steemit.com/@{account}",
-   "post_body": "{\"username\":\"{account}\"}",
-   "headers": {
-    "Content-Type": "application/json"
-   },
-   "e_code": 200,
-   "e_string": "\"type\":\"error_api_username_used\"",
-   "m_string": "\"success\":true",
-   "m_code": 200,
-   "known": [
-    "petlover",
-    "zalat"
-   ],
-   "cat": "social"
-  },
-  {
    "name": "steller",
    "uri_check": "https://steller.co/{account}",
    "e_code": 200,
@@ -7658,20 +7419,6 @@
     "cutie_cori"
    ],
    "cat": "finance"
-  },
-  {
-   "name": "Stripchat",
-   "uri_check": "https://stripchat.com/api/front/users/checkUsername?username={account}",
-   "uri_pretty": "https://stripchat.com/{account}",
-   "e_code": 400,
-   "e_string": "\"error\":\"This username already exists\"",
-   "m_string": "[]",
-   "m_code": 200,
-   "known": [
-    "DulcieRichard",
-    "Katie-Mili"
-   ],
-   "cat": "xx NSFW xx"
   },
   {
    "name": "Subscribestar",
@@ -8091,24 +7838,6 @@
     "john"
    ],
    "cat": "dating"
-  },
-  {
-   "name": "Tindie",
-   "uri_check": "https://www.tindie.com/accounts/check_username/",
-   "uri_pretty": "https://www.tindie.com/stores/{account}/",
-   "post_body": "username={account}",
-   "headers": {
-    "Content-Type": "application/x-www-form-urlencoded"
-   },
-   "e_code": 200,
-   "e_string": "\"errors\": [\"Username taken!\"]",
-   "m_string": "\"valid\": true",
-   "m_code": 200,
-   "known": [
-    "tehrabbitt",
-    "dekunukem"
-   ],
-   "cat": "shopping"
   },
   {
    "name": "TipeeeStream",
@@ -9064,20 +8793,6 @@
    "cat": "social"
   },
   {
-   "name": "Wikimapia",
-   "uri_check": "https://wikimapia.org/user/register/?check=username&value={account}",
-   "uri_pretty": "https://wikimapia.org/user/tools/users_rating/?username={account}",
-   "e_code": 200,
-   "e_string": "\"ok\":false",
-   "m_string": "\"ok\":true",
-   "m_code": 200,
-   "known": [
-    "bubnilka",
-    "Teresa"
-   ],
-   "cat": "social"
-  },
-  {
    "name": "Wimkin-PublicProfile",
    "uri_check": "https://wimkin.com/{account}",
    "e_code": 200,
@@ -9107,20 +8822,6 @@
    "protection": [
     "other"
    ]
-  },
-  {
-   "name": "Wishlistr",
-   "uri_check": "https://www.wishlistr.com/sign-up/?rs=checkUserName&rsargs[]={account}",
-   "uri_pretty": "https://www.wishlistr.com/{account}/",
-   "e_code": 200,
-   "e_string": "+:var res = \"",
-   "m_string": "+:var res = parseInt(0);",
-   "m_code": 200,
-   "known": [
-    "bodymodgrrrl",
-    "kethistle"
-   ],
-   "cat": "shopping"
   },
   {
    "name": "wordnik",
@@ -9178,34 +8879,6 @@
    "cat": "blog"
   },
   {
-   "name": "WordPress.org (Forums)",
-   "uri_check": "https://login.wordpress.org/wp-json/wporg/v1/username-available/{account}",
-   "uri_pretty": "https://wordpress.org/support/users/{account}/",
-   "e_code": 200,
-   "e_string": "\"error\":\"That username is already in use.",
-   "m_string": "\"available\":true",
-   "m_code": 200,
-   "known": [
-    "jane",
-    "david"
-   ],
-   "cat": "blog"
-  },
-  {
-   "name": "WordPress.org (Profiles)",
-   "uri_check": "https://login.wordpress.org/wp-json/wporg/v1/username-available/{account}",
-   "uri_pretty": "https://profiles.wordpress.org/{account}/",
-   "e_code": 200,
-   "e_string": "\"error\":\"That username is already in use.",
-   "m_string": "\"available\":true",
-   "m_code": 200,
-   "known": [
-    "toszcze",
-    "mattsson"
-   ],
-   "cat": "blog"
-  },
-  {
    "name": "Wowhead",
    "uri_check": "https://www.wowhead.com/user={account}",
    "e_code": 200,
@@ -9228,20 +8901,6 @@
    "known": [
     "test",
     "test2"
-   ],
-   "cat": "social"
-  },
-  {
-   "name": "X",
-   "uri_check": "https://api.x.com/i/users/username_available.json?username={account}",
-   "uri_pretty": "https://x.com/{account}",
-   "e_code": 200,
-   "e_string": "\"reason\":\"taken\"",
-   "m_string": "\"reason\":\"available\"",
-   "m_code": 200,
-   "known": [
-    "WebBreacher",
-    "OSINT_Tactical"
    ],
    "cat": "social"
   },
@@ -9542,23 +9201,6 @@
     "test"
    ],
    "cat": "xx NSFW xx"
-  },
-  {
-   "name": "Znanija",
-   "uri_check": "https://znanija.com/graphql/ru?operationName=NickAvailability&query=query%20NickAvailability%28%24nick%3AString%21%29%7BnickAvailability%28nick%3A%24nick%29%7BisAvailable%7D%7D&variables=%7B%22nick%22%3A%22{account}%22%7D",
-   "uri_pretty": "https://www.google.com/search?q=site:znanija.com+intext:{account}",
-   "e_code": 200,
-   "e_string": "\"isAvailable\":false",
-   "m_string": "\"isAvailable\":true",
-   "m_code": 200,
-   "known": [
-    "ila817674",
-    "abduabubakir42"
-   ],
-   "cat": "misc",
-   "protection": [
-    "cloudflare"
-   ]
   },
   {
    "name": "Zomato",

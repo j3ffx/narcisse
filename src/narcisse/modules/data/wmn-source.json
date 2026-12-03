@@ -3,5 +3,5 @@
   "commit": "aa62074cc6c7e5b6f6e196ee826c3e44822b4f67",
   "date": "2026-11-02T12:50:20Z",
   "licence": "CC BY-SA 4.0",
-  "changes": "sites queried with a third party's credentials removed: Disqus, Imgur"
+  "changes": "sites queried with a third party's credentials removed: Disqus, Imgur; sites queried through a sign-up or username-availability route removed: BoardGameGeek, Buy Me a Coffee, COLOURlovers, Discord (User), Electrobel, Fiverr, LevelBlue, Minds, Pikabu, PromoDJ, Quizlet, Roblox, Scratch, Steemit, Stripchat, Tindie, Wikimapia, Wishlistr, WordPress.org (Forums), WordPress.org (Profiles), X, Znanija"
 }

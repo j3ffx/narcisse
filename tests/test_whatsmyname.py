@@ -58,6 +58,10 @@ def test_the_list_is_usable_and_every_host_is_declared() -> None:
         assert "api_key=" not in s.check_url, s.name
         assert "client_id=" not in s.check_url, s.name
         assert not {h.lower() for h in s.headers} - {"accept", "accept-language", "content-type"}
+        # Passive only: never a sign-up form or a "is this username free?" route.
+        asked = f"{s.check_url} {s.body or ''}".lower()
+        for route in ("register", "signup", "username_available", "check-username", "validate"):
+            assert route not in asked, s.name
 
 
 def test_verdicts_follow_the_list_rules() -> None:
