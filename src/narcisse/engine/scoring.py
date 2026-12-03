@@ -113,6 +113,9 @@ BASE_RISK = {
     EntityKind.USERNAME: 10,
     EntityKind.IDENTITY: 0,
 }
+# Sources that read an element on the machine without asking anyone (the phone module decodes a
+# number's prefix): what they say was not found in public, so it exposes nothing.
+LOCAL_SOURCES = frozenset({"phone"})
 LEAKED_PASSWORDS = 30
 LEAKED_IDENTITY = 30
 BIRTH_PUBLISHED = 30
@@ -271,7 +274,7 @@ def risk(trace: Trace, confidence_points: int) -> tuple[int, tuple[Reason, ...]]
         return 0, (Reason("identity_risk", points=0),)
     if trace.status == EntityStatus.FALSE_POSITIVE:
         return 0, (Reason("rejected", points=0),)
-    if not trace.modules:
+    if not trace.modules - LOCAL_SOURCES:
         # Declared, never found anywhere public: nothing exposes it (yet).
         return 0, (Reason("not_public", points=0),)
 

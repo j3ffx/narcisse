@@ -192,6 +192,16 @@ def test_nothing_public_no_exposure() -> None:
     assert codes(reasons) == ["not_public"]
 
 
+def test_a_number_only_read_on_the_machine_is_not_exposed() -> None:
+    # The phone module decodes the declared number locally: that publishes nothing.
+    points, reasons = risk(trace(K.PHONE, declared=True, modules=("phone",)), 100)
+    assert points == 0
+    assert codes(reasons) == ["not_public"]
+
+    points, _ = risk(trace(K.PHONE, declared=True, modules=("phone", "website")), 100)
+    assert points == 60
+
+
 def test_a_declared_element_found_in_public_is_exposed() -> None:
     points, _ = risk(trace(K.PHONE, declared=True, modules=("website",)), 100)
     assert points == 60

@@ -50,6 +50,8 @@ async def test_a_finding_about_the_target_itself_adds_a_proof_and_no_edge(
     assert phone["normalized"] == "+33612345678"
     assert phone["attributes"]["type"] == "mobile"
     assert phone["modules"] == ["seed", "phone"]
+    # Decoded on the machine, found nowhere public: it exposes nothing.
+    assert phone["risk"] == 0
     # The identity declares it; nothing relates it to itself.
     assert [e["relation"] for e in graph["edges"]] == ["declares"]
     detail = await api.json("GET", f"/entities/{phone['id']}")
