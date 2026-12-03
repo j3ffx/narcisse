@@ -184,6 +184,8 @@ export const fr = {
     json_required: () => 'Requête refusée : format inattendu.',
     // Module errors
     rate_limited: (p) => `${host(p)} demande de patienter.`,
+    rate_limited_long: (p) =>
+      `${host(p)} demande d’attendre ${typeof p.minutes === 'number' ? `${p.minutes} min` : 'longtemps'} : abandonné pour ne pas bloquer le scan, réessaie plus tard.`,
     network_error: (p) => `${host(p)} est injoignable (réseau).`,
     source_timeout: (p) => `${host(p)} met trop de temps à répondre.`,
     source_error: (p) => `${host(p)} a répondu par une erreur${p.status ? ` (${p.status})` : ''}.`,

@@ -6,7 +6,7 @@ from typing import Any
 from narcisse.domain import RunStatus
 from narcisse.modules.demo import STEPS
 from tests.conftest import Api, ApiFactory
-from tests.fakes import Crashes, OneAtATime, Rejects, Steps
+from tests.fakes import Crashes, LimitedForHours, OneAtATime, Rejects, Steps
 
 JEANNE = (
     ("name", "Jeanne Exemple"),
@@ -203,6 +203,25 @@ async def test_a_crashing_module_fails_with_a_message_not_a_trace(make_api: ApiF
     assert runs["test.rejects"]["error_code"] == "input_rejected"
     assert runs["test.rejects"]["retryable"] is False
     await api.json("POST", f"/runs/{runs['test.rejects']['id']}/retry", status=409)
+
+
+async def test_a_source_limited_for_hours_gives_up_and_lets_the_scan_end(
+    make_api: ApiFactory,
+) -> None:
+    module = LimitedForHours(hours=3)
+    api = await make_api({module.meta.name: module})
+    profile = await api.profile(("name", "Jeanne Exemple"))
+    scan_id = await start(api, profile)
+
+    scan = await api.wait_scan(scan_id, finished)
+
+    assert scan["status"] == "done"
+    [run] = scan["runs"]
+    assert run["status"] == "failed"
+    assert run["error_code"] == "rate_limited_long"
+    assert run["error_params"] == {"host": "archive.example.org", "minutes": 180}
+    assert run["retryable"] is True
+    assert run["results_count"] == 1  # what it found before stays
 
 
 async def test_a_module_gone_after_a_restart_fails_its_runs(make_api: ApiFactory) -> None:

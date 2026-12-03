@@ -11,6 +11,7 @@ from narcisse.engine.plugin import (
     InputRejected,
     ModuleContext,
     ModuleMeta,
+    RateLimited,
     SourceModule,
     Target,
 )
@@ -68,6 +69,22 @@ class Crashes(SourceModule):
     async def run(self, ctx: ModuleContext, target: Target) -> AsyncIterator[Finding]:
         raise RuntimeError("bug in a module")
         yield  # pragma: no cover
+
+
+class LimitedForHours(SourceModule):
+    """One finding, then a source that asks to wait `hours` (as archive.org may)."""
+
+    meta: ClassVar[ModuleMeta] = meta("test.limited_for_hours")
+
+    def __init__(self, hours: float = 3) -> None:
+        self.hours = hours
+
+    async def run(self, ctx: ModuleContext, target: Target) -> AsyncIterator[Finding]:
+        if not ctx.checkpoint:
+            url = "https://archive.example.org/jeanne"
+            yield Finding(kind=EntityKind.URL, value=url, relation="mentioned_on", url=url)
+            await ctx.save_checkpoint({"step": 1})
+        raise RateLimited(self.hours * 3600, host="archive.example.org")
 
 
 class Rejects(SourceModule):

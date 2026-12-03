@@ -9,6 +9,7 @@ the HTTP client's job.
 import asyncio
 import hashlib
 import logging
+import math
 from collections import Counter
 from collections.abc import Callable
 from contextlib import suppress
@@ -65,6 +66,9 @@ MAX_PARALLEL_RUNS = 8
 # Transient errors (network, 5xx) are retried by the engine itself, after 5 s then 10 s.
 MAX_ATTEMPTS = 3
 BACKOFF_SECONDS = 5.0
+# Past this wait, a rate-limited run gives up instead of holding its scan open (archive.org may
+# ask for hours): the scan ends, and the user retries the run later, from its checkpoint.
+MAX_RATE_LIMIT_WAIT = 30 * 60
 # Progress events of one run are spaced out (the last one always goes through).
 PROGRESS_INTERVAL = 0.25
 
@@ -634,10 +638,15 @@ class Engine:
                 await self.db.shielded(self._store(run, module.meta, target, finding))
             await self.db.shielded(self._end(run.id, RunStatus.DONE))
         except RateLimited as exc:
-            retry_at = self.clock.now() + timedelta(seconds=exc.retry_after)
-            await self.db.shielded(
-                self._end(run.id, RunStatus.RATE_LIMITED, exc, retry_at=retry_at)
-            )
+            if exc.retry_after > MAX_RATE_LIMIT_WAIT:
+                minutes = math.ceil(exc.retry_after / 60)
+                gave_up = ModuleError("rate_limited_long", **exc.params, minutes=minutes)
+                await self.db.shielded(self._end(run.id, RunStatus.FAILED, gave_up))
+            else:
+                retry_at = self.clock.now() + timedelta(seconds=exc.retry_after)
+                await self.db.shielded(
+                    self._end(run.id, RunStatus.RATE_LIMITED, exc, retry_at=retry_at)
+                )
         except TransientError as exc:
             if run.attempts < MAX_ATTEMPTS:
                 delay = BACKOFF_SECONDS * 2 ** (run.attempts - 1)

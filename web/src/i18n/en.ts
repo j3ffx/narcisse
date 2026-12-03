@@ -169,6 +169,8 @@ export const en: Messages = {
     forbidden_origin: () => 'Request refused: it doesn’t come from Narcisse.',
     json_required: () => 'Request refused: unexpected format.',
     rate_limited: (p) => `${host(p)} asks to wait.`,
+    rate_limited_long: (p) =>
+      `${host(p)} asks to wait ${typeof p.minutes === 'number' ? `${p.minutes} min` : 'a long time'}: given up so the scan can end, retry later.`,
     network_error: (p) => `${host(p)} can’t be reached (network).`,
     source_timeout: (p) => `${host(p)} takes too long to answer.`,
     source_error: (p) => `${host(p)} answered with an error${p.status ? ` (${p.status})` : ''}.`,
