@@ -1,6 +1,8 @@
 import { t } from '@/i18n';
 import { Pending } from '@/components/Pending';
+import { SearxngDown } from '@/components/SearxngDown';
 import { useDelayed } from '@/hooks/useDelayed';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,10 +15,10 @@ import {
 } from '@/components/ui/select';
 import { errorMessage } from '@/lib/errors';
 import { KIND_LABELS } from '@/lib/labels';
-import { useResults, useScan } from '@/lib/queries';
+import { useResults, useRetryRun, useScan, useSearxng } from '@/lib/queries';
 import { formatDate, useNow } from '@/lib/time';
-import type { EntityKind } from '@/lib/types';
-import { ArrowLeftIcon } from 'lucide-react';
+import type { EntityKind, Run } from '@/lib/types';
+import { ArrowLeftIcon, RotateCcwIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { Link } from 'wouter';
 import { ResultList } from './ResultList';
@@ -84,6 +86,7 @@ export function ScanPage({ id }: { id: number }) {
             {pivotSummary(data.notes.pivots ?? 0, data.notes.capped?.length ?? 0)}
           </p>
         )}
+        <SearxngStopped runs={data.runs} />
         <ul className="divide-y rounded-lg border px-3">
           {data.runs.map((run) => (
             <RunRow key={run.id} run={run} now={now} />
@@ -91,6 +94,39 @@ export function ScanPage({ id }: { id: number }) {
         </ul>
       </section>
       <Results scanId={id} live={data.status === 'running'} />
+    </div>
+  );
+}
+
+/** The web searches that found the user's SearXNG stopped, said once for the whole scan (each
+ * run says it too), with what puts them right: starting it again, then running them again. */
+function SearxngStopped({ runs }: { runs: Run[] }) {
+  const stopped = runs.filter(
+    (run) => run.status === 'failed' && run.error_code === 'searxng_down' && run.retryable,
+  );
+  const status = useSearxng();
+  const retry = useRetryRun();
+  if (stopped.length === 0) return null;
+  return (
+    <div
+      className="grid gap-2 rounded-lg border border-amber-600/50 p-3 text-sm"
+      data-testid="scan-searxng-down"
+    >
+      <p role="status">{t().scanPage.searxngDown(stopped.length)}</p>
+      <SearxngDown />
+      <div>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!status.data?.running}
+          onClick={() => {
+            for (const run of stopped) retry.mutate({ scanId: run.scan_id, runId: run.id });
+          }}
+        >
+          <RotateCcwIcon aria-hidden />
+          {t().scanPage.retrySearches(stopped.length)}
+        </Button>
+      </div>
     </div>
   );
 }

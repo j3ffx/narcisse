@@ -626,6 +626,12 @@ export const en: Messages = {
     loading: 'Loading the scan…',
     title: 'Scan',
     scheduled: 'Scheduled scan.',
+    searxngDown: (count: number) =>
+      count === 1
+        ? 'One web search couldn’t run: your SearXNG instance didn’t answer.'
+        : `${count} web searches couldn’t run: your SearXNG instance didn’t answer.`,
+    retrySearches: (count: number) =>
+      count === 1 ? 'Run this search again' : `Run these ${count} searches again`,
     since: 'Since the previous scan:',
     details: 'See the details',
     check: (trace: string) =>

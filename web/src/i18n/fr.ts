@@ -648,6 +648,12 @@ export const fr = {
     loading: 'Chargement du scan…',
     title: 'Scan',
     scheduled: 'Scan programmé.',
+    searxngDown: (count: number) =>
+      count > 1
+        ? `${count} recherches web n’ont pas pu se faire : ton instance SearXNG ne répondait pas.`
+        : 'Une recherche web n’a pas pu se faire : ton instance SearXNG ne répondait pas.',
+    retrySearches: (count: number) =>
+      count > 1 ? `Refaire ces ${count} recherches` : 'Refaire cette recherche',
     since: 'Depuis le scan précédent :',
     details: 'Voir le détail',
     check: (trace: string) =>
