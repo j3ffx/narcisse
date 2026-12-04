@@ -158,14 +158,13 @@ def desktop_app() -> Path | None:
 
 
 def open_desktop(app: Path) -> None:
-    """Opens Docker Desktop, detached: it outlives Narcisse, as if the user had opened it."""
-    if sys.platform == "darwin":
+    """Opens Docker Desktop as a double-click would: it outlives Narcisse. Not as a detached
+    process: without a console, Docker Desktop can't ask WSL anything, says "WSL 2 is not
+    installed" and never starts its engine."""
+    if sys.platform == "win32":
+        os.startfile(app)
+    elif sys.platform == "darwin":
         subprocess.Popen(["open", "-a", str(app)])
-        return
-    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
-        subprocess, "CREATE_NEW_PROCESS_GROUP", 0
-    )
-    subprocess.Popen([str(app)], creationflags=flags, close_fds=True)
 
 
 class LaunchFailed(Exception):
@@ -190,6 +189,9 @@ class Launcher:
 
     DOCKER_WAIT = 180.0  # Docker Desktop takes a while to start its engine
     READY_WAIT = 120.0  # SearXNG too, the first time
+    # On Narcisse's start, how long Docker's engine is still waited for once a launch gave up
+    # on it: Docker Desktop is slow when the whole session starts with it.
+    ENGINE_WAIT = 1800.0
     POLL = 2.0
 
     def __init__(self, client: httpx.AsyncClient, preferences_path: Path) -> None:
@@ -218,9 +220,22 @@ class Launcher:
         preferences = Preferences.load(self.preferences_path)
         if not preferences.searxng_autostart or preferences.searxng_url != url():
             return
+        if await self.answers(url()):
+            return
+        log.info("SearXNG doesn't answer: starting it, as the settings ask")
+        self.start()
+        await self.wait_launch()
+        if self.current.error != "docker_not_running":
+            return
+        # Docker Desktop didn't start its engine in time (or isn't there to be opened): one more
+        # try once the engine answers, however it was started.
+        log.info("Waiting for Docker's engine to try SearXNG again")
+        if not await self._until(lambda: asyncio.to_thread(daemon_up), self.ENGINE_WAIT):
+            log.warning("Docker's engine still doesn't answer: SearXNG stays stopped")
+            return
         if not await self.answers(url()):
-            log.info("SearXNG doesn't answer: starting it, as the settings ask")
             self.start()
+            await self.wait_launch()
 
     def start(self) -> None:
         if self.current.state == "starting":
@@ -234,12 +249,15 @@ class Launcher:
             if task is not None and not task.done():
                 task.cancel()
 
+    async def wait_launch(self) -> None:
+        if self._task is not None:
+            await asyncio.gather(self._task, return_exceptions=True)
+
     async def wait(self) -> None:
         """Until the launch under way is over (for tests and shutdown)."""
         if self._check is not None:
             await asyncio.gather(self._check, return_exceptions=True)
-        if self._task is not None:
-            await asyncio.gather(self._task, return_exceptions=True)
+        await self.wait_launch()
 
     def _step(self, step: str) -> None:
         self.current = LaunchState(state="starting", step=step)
@@ -257,7 +275,9 @@ class Launcher:
         try:
             await self._steps()
             self.current = LaunchState(state="ready")
+            log.info("SearXNG answers on %s", url())
         except LaunchFailed as failed:
+            log.warning("SearXNG launch failed: %s (at step %s)", failed.code, self.current.step)
             self.current = LaunchState(state="failed", error=failed.code)
         except Exception:
             log.exception("SearXNG launch failed")

@@ -170,6 +170,50 @@ async def test_narcisse_starts_its_searxng_again_when_asked(
         assert (await api.json("GET", "/searxng"))["state"] == "ready"
 
 
+@pytest.mark.parametrize("comes_up", [True, False])
+async def test_a_slow_docker_is_waited_for_and_the_failure_is_logged(
+    make_api: ApiFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    settings: Settings,
+    caplog: pytest.LogCaptureFixture,
+    comes_up: bool,
+) -> None:
+    fake = FakeDocker(monkeypatch)
+    Preferences(searxng_url=searxng.url(), searxng_autostart=True).save(settings.preferences_path)
+    # Docker Desktop opens, but its engine isn't up within the launch's patience.
+    monkeypatch.setattr(searxng, "open_desktop", lambda app: None)
+    monkeypatch.setattr(searxng.Launcher, "DOCKER_WAIT", 0.0)
+    monkeypatch.setattr(searxng.Launcher, "READY_WAIT", 0.0)
+    monkeypatch.setattr(searxng.Launcher, "ENGINE_WAIT", 60.0 if comes_up else 0.0)
+    asked = 0
+
+    def daemon_up() -> bool:
+        nonlocal asked
+        asked += 1
+        return comes_up and asked > 4  # after the launch gave up
+
+    monkeypatch.setattr(searxng, "daemon_up", daemon_up)
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if fake.composed and request.url.path == "/healthz":
+            return httpx.Response(200, text="OK")
+        raise httpx.ConnectError("nothing listens there")
+
+    with caplog.at_level("INFO", logger="narcisse.searxng"):
+        api = await make_api(None, demo=False, http_transport=httpx.MockTransport(handle))
+        await api.app.state.services.searxng.wait()
+
+    assert "SearXNG launch failed: docker_not_running (at step desktop)" in caplog.text
+    status = await api.json("GET", "/searxng")
+    if comes_up:
+        assert len(fake.composed) == 1
+        assert status["state"] == "ready"
+    else:
+        assert fake.composed == []
+        assert (status["state"], status["error"]) == ("failed", "docker_not_running")
+        assert "SearXNG stays stopped" in caplog.text
+
+
 async def test_a_running_instance_is_left_alone_on_start(
     make_api: ApiFactory, monkeypatch: pytest.MonkeyPatch, settings: Settings
 ) -> None:
