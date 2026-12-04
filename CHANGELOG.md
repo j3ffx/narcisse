@@ -25,6 +25,15 @@ encore beaucoup.
 - Les comptes par pseudo ne passent plus par les formulaires d’inscription ni par les pages « ce
   pseudo est-il libre ? » de 22 sites (X, Discord, WordPress, Roblox…) : Narcisse ne lit que ce qui
   est public.
+- Un pseudo s’écrit souvent de plusieurs façons (`jeanne42`, `jeanne.42`, `jeanne_42`) : dans « Ce
+  qui t’identifie », « Variantes » les propose, à ajouter en un clic.
+- SearXNG relancé au démarrage :
+  - Docker Desktop ouvert par Narcisse affichait « WSL 2 is not installed » et ne démarrait jamais
+    son moteur : il est maintenant ouvert comme tu le ferais toi-même ;
+  - si Docker met trop longtemps, Narcisse attend son moteur (jusqu’à une demi-heure) puis réessaie,
+    et le journal dit pourquoi un lancement a échoué ;
+  - quand des recherches web d’un scan ont trouvé SearXNG éteint, la page du scan le dit une fois,
+    avec de quoi le relancer et refaire ces recherches.
 
 ## 0.5.1 (2026-11-02)
 
