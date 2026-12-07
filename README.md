@@ -13,8 +13,10 @@ C’est gratuit, et tout reste sur ton ordinateur.
 **[Télécharger pour Windows](https://github.com/j3ffx/narcisse/releases/latest/download/Narcisse-Setup.exe)**
 · [macOS et Linux](#macos-linux-ou-depuis-un-terminal) · [Nouveautés](CHANGELOG.md)
 
-![Le graphe d’un profil fictif en mode démo : une trace sélectionnée et le chemin qui la relie à
-l’identité, le reste atténué, la mini-carte et le détail de la trace](docs/capture-graphe.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/capture-graphe-dark.png">
+  <img alt="Le graphe d’un profil fictif en mode démo : une trace sélectionnée et le chemin qui la relie à l’identité, le reste atténué, la mini-carte et le détail de la trace" src="docs/capture-graphe.png">
+</picture>
 
 ## En bref
 
@@ -83,8 +85,10 @@ désinstaller, `uv tool uninstall narcisse` (tes données restent, `narcisse pat
 4. **Passe les traces en revue** : « C’est moi » ou « Pas moi », puis « Que faire ? » pour chacune.
    Ce que tu suis s’affiche dans l’onglet **À faire**, avec une relance proposée au bout d’un mois.
 
-![Le détail d’une trace fictive en mode démo : « Que faire ? » propose de demander au site
-d’effacer la page, avec la demande suivie, puis de la faire déréférencer](docs/capture-que-faire.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/capture-que-faire-dark.png">
+  <img alt="Le détail d’une trace fictive en mode démo : « Que faire ? » propose de demander au site d’effacer la page, avec la demande suivie, puis de la faire déréférencer" src="docs/capture-que-faire.png">
+</picture>
 
 ## Ce qui reste chez toi
 
@@ -209,8 +213,10 @@ seulement les recherches qui avaient trouvé la trace. Un scan qui ne la retrouv
 disparue et clôt la demande. En haut de l’onglet, ton exposition par niveau de risque, scan après
 scan.
 
-![L’onglet « À faire » d’un profil fictif : l’exposition par niveau de risque, une demande à
-relancer et des demandes en cours](docs/capture-a-faire.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/capture-a-faire-dark.png">
+  <img alt="L’onglet « À faire » d’un profil fictif : l’exposition par niveau de risque, une demande à relancer et des demandes en cours" src="docs/capture-a-faire.png">
+</picture>
 
 </details>
 

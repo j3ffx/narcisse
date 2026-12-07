@@ -13,8 +13,10 @@ go away. It is free, and everything stays on your computer.
 **[Download for Windows](https://github.com/j3ffx/narcisse/releases/latest/download/Narcisse-Setup.exe)**
 · [macOS and Linux](#macos-linux-or-from-a-terminal) · [What's new](CHANGELOG.md) (in French)
 
-![The graph of a fictitious profile in demo mode: a selected trace and the path linking it to the
-identity, the rest dimmed, the minimap and the trace's details](docs/capture-graphe-en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/capture-graphe-en-dark.png">
+  <img alt="The graph of a fictitious profile in demo mode: a selected trace and the path linking it to the identity, the rest dimmed, the minimap and the trace's details" src="docs/capture-graphe-en.png">
+</picture>
 
 ## In short
 
@@ -81,8 +83,10 @@ your system's language; `NARCISSE_LANG=en` makes it speak English.
 4. **Review the traces**: "It's me" or "Not me", then "What to do?" for each one. What you follow
    shows in the **To do** tab, with a reminder offered after a month.
 
-![A fictitious trace's details in demo mode: "What to do?" offers to ask the site to erase the page,
-with the request followed, then to get it delisted](docs/capture-que-faire-en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/capture-que-faire-en-dark.png">
+  <img alt="A fictitious trace's details in demo mode: "What to do?" offers to ask the site to erase the page, with the request followed, then to get it delisted" src="docs/capture-que-faire-en.png">
+</picture>
 
 ## What stays with you
 
@@ -202,7 +206,10 @@ sending (Narcisse's icon reminds you), and "Check now", which runs again only th
 found the trace. A scan that no longer finds it marks it gone and closes the request. At the top of
 the tab, your exposure by risk level, scan after scan.
 
-![A fictitious profile's "To do" tab: exposure by risk level, and a request under way](docs/capture-a-faire-en.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/capture-a-faire-en-dark.png">
+  <img alt="A fictitious profile's "To do" tab: exposure by risk level, and a request under way" src="docs/capture-a-faire-en.png">
+</picture>
 
 </details>
 
