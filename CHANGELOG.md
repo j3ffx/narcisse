@@ -4,7 +4,9 @@ Les changements de chaque version de Narcisse, la plus récente en premier. Les 
 [versionnage sémantique](https://semver.org/lang/fr/) : tant qu’ils commencent par 0, l’outil évolue
 encore beaucoup.
 
-## Prochaine version
+## 0.6.0 (2026-12-07)
+
+Ton propre assistant peut se brancher sur Narcisse, et les scans trouvent moins de fausses pistes.
 
 - Ton propre assistant peut se brancher sur Narcisse par MCP (Claude Code, Claude Desktop, Cursor,
   LM Studio…) : lister tes profils et tes traces, lire leurs preuves, lancer des scans et te proposer
