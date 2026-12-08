@@ -200,7 +200,9 @@ de suppression du site et sa difficulté, d’après JustDeleteMe), demander à 
 page, la faire déréférencer des moteurs (formulaires de Google, Bing et Qwant), te faire retirer d’un
 courtier en données ou d’un annuaire d’entreprises, retirer des copies de la Wayback Machine,
 masquer tes coordonnées dans l’annuaire des domaines, passer ta fiche INSEE en diffusion partielle,
-rendre une fuite inoffensive…
+rendre une fuite inoffensive… Une fuite ne s’efface pas : « J’ai changé ce mot de passe » retire de
+son risque les mots de passe qu’elle contient, et le reste (adresse, date de naissance…) compte
+toujours.
 
 Pour écrire, Narcisse prépare la demande (effacement ou opposition au titre du RGPD, suppression de
 compte, déréférencement), en français ou en anglais, signée avec ton profil et des « [à compléter] »
@@ -211,7 +213,7 @@ réponse sous un mois, la page renvoie vers la plainte à la CNIL.
 mois après l’envoi (l’icône de Narcisse te le rappelle), et « Vérifier maintenant », qui relance
 seulement les recherches qui avaient trouvé la trace. Un scan qui ne la retrouve plus la marque
 disparue et clôt la demande. En haut de l’onglet, ton exposition par niveau de risque, scan après
-scan.
+scan : un clic sur un niveau montre ses traces.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/capture-a-faire-dark.png">

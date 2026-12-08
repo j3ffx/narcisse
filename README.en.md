@@ -194,7 +194,8 @@ A trace's details say what you can do, the most useful first: delete an account 
 page and how hard it is, from JustDeleteMe), ask a site to erase a page, get it delisted from search
 engines (Google, Bing and Qwant forms), get removed from a data broker or a company directory, remove
 copies from the Wayback Machine, hide your contact details in the domain directory, make your INSEE
-record partly private, make a breach harmless…
+record partly private, make a breach harmless… A breach can't be erased: "I changed this password"
+takes the passwords it holds out of its risk, and the rest (address, birth date…) still counts.
 
 To write, Narcisse prepares the request (erasure or objection under the GDPR, account deletion,
 delisting), in French or in English, signed with your profile and "[to fill in]" for the rest. You
@@ -204,7 +205,7 @@ points to a complaint to the CNIL (France's data protection authority).
 "I sent it" follows the action in the **To do** tab: its status, the reminder ready a month after
 sending (Narcisse's icon reminds you), and "Check now", which runs again only the searches that had
 found the trace. A scan that no longer finds it marks it gone and closes the request. At the top of
-the tab, your exposure by risk level, scan after scan.
+the tab, your exposure by risk level, scan after scan: a click on a level shows its traces.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/capture-a-faire-en-dark.png">

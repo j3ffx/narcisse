@@ -6,6 +6,12 @@ encore beaucoup.
 
 ## Prochaine version
 
+- Dans « À faire », un clic sur un niveau d’exposition (« 6 critique ») montre ces traces, chacune
+  ouvrant ce qu’on peut en faire.
+- Une fuite de données ne s’efface pas, mais « J’ai changé ce mot de passe » la rend inoffensive : ses
+  mots de passe ne comptent plus dans son risque (« Pourquoi ces scores ? » le dit, avec la date), et
+  ton exposition baisse. Le reste de la fuite (adresse, date de naissance…) compte toujours.
+  « Annuler » les fait compter à nouveau.
 - La recherche web écarte les pages qui ne disent rien de toi, et le résumé du scan les compte :
   - les recherches et les annuaires d’homonymes (« personnes nommées … » sur LinkedIn ou
     Facebook, une recherche Scribd ou archive.org, une liste d’archives de la Wayback Machine) ;
