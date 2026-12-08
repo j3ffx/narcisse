@@ -137,6 +137,12 @@ export const fr = {
     ['notices', (n) => `${n} annonce${n > 1 ? 's' : ''} au BODACC`],
     ['results', (n) => `${n} résultat${n > 1 ? 's' : ''}`],
     ['namesakes', (n) => `${n} écarté${n > 1 ? 's' : ''} (un homonyme au nom plus long)`],
+    [
+      'search_pages',
+      (n) => `${n} page${n > 1 ? 's' : ''} de recherche ou d’annuaire écartée${n > 1 ? 's' : ''}`,
+    ],
+    ['shops', (n) => `${n} page${n > 1 ? 's' : ''} de boutique écartée${n > 1 ? 's' : ''}`],
+    ['files', (n) => `${n} page${n > 1 ? 's' : ''} de fichier écartée${n > 1 ? 's' : ''}`],
     ['robots', (n) => `${n} page${n > 1 ? 's' : ''} exclue${n > 1 ? 's' : ''} par robots.txt`],
   ] as [string, (n: number) => string][],
   categories: {

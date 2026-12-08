@@ -125,6 +125,12 @@ export const en: Messages = {
     ['notices', (c) => `${n(c, 'notice', 'notices')} in the BODACC`],
     ['results', (c) => n(c, 'result', 'results')],
     ['namesakes', (c) => `${c} set aside (a namesake with a longer name)`],
+    [
+      'search_pages',
+      (c) => `${n(c, 'search or directory page', 'search or directory pages')} set aside`,
+    ],
+    ['shops', (c) => `${n(c, 'shop page', 'shop pages')} set aside`],
+    ['files', (c) => `${n(c, 'file page', 'file pages')} set aside`],
     ['robots', (c) => `${n(c, 'page', 'pages')} excluded by robots.txt`],
   ],
   categories: {

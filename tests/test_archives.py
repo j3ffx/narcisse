@@ -13,7 +13,15 @@ from narcisse import cli, searxng
 from narcisse.config import Settings
 from narcisse.domain import EntityKind
 from narcisse.engine.plugin import SourceUnavailable, Target
-from narcisse.modules.searxng import SearXNG, longer_names, mentions
+from narcisse.modules.searxng import (
+    FILE_EXTENSIONS,
+    SearXNG,
+    is_file_page,
+    is_search_page,
+    is_shop_page,
+    longer_names,
+    mentions,
+)
 from narcisse.modules.wayback import CDX, Wayback, notable
 from narcisse.preferences import Preferences
 from tests.conftest import ApiFactory
@@ -250,6 +258,82 @@ async def test_a_namesake_with_a_longer_name_is_set_aside(http_client: httpx.Asy
         "https://photos.example.org/1",
     ]
     assert ctx.notes == {"results": 5, "found": 2, "namesakes": 3}
+
+
+def test_a_search_or_a_directory_is_no_trace() -> None:
+    for url in (
+        "https://www.linkedin.com/pub/dir/Jeanne/Exemple",
+        "https://fr-fr.facebook.com/public/Jeanne-Exemple",
+        "https://www.scribd.com/search?query=Jeanne%20Exemple",
+        "https://archive.org/search.php?query=jeanne",
+        "https://web.archive.org/web/*/twitter.com/jexemple*",
+        "https://forum.example.org/index.php?search=jeanne",
+    ):
+        assert is_search_page(url), url
+    for url in (
+        "https://www.linkedin.com/in/jeanne-exemple",
+        "https://x.com/jexemple/status/1?s=20",
+        "https://web.archive.org/web/2016/https://jeanne-exemple.fr/",
+        "https://club.example.org/membres/jeanne",
+    ):
+        assert not is_search_page(url), url
+
+
+def test_a_product_for_sale_is_no_trace() -> None:
+    assert is_shop_page({"url": "https://boutique.example.com/x", "content": "Ajouter au panier"})
+    assert is_shop_page(
+        {"url": "https://example.com/products/jeanne-manteau", "title": "Jeanne Manteau 49,90 €"}
+    )
+    assert is_shop_page({"url": "https://example.com/j", "content": "Nappe Jeanne, 25 € en stock"})
+    # A price alone: rates on a freelance's page.
+    assert not is_shop_page({"url": "https://example.org/", "content": "Jeanne Exemple, 50 € /h"})
+    assert not is_shop_page(
+        {"url": "https://example.org/", "content": "Jeanne Exemple, trésorière"}
+    )
+
+
+def test_a_username_that_reads_as_a_file_name_finds_files() -> None:
+    file_like = target(EntityKind.USERNAME, "jeanne.obj")
+    assert is_file_page(file_like, {"url": "https://models.example.com/jeanne.obj"})
+    assert is_file_page(
+        file_like, {"url": "https://example.com/m/1", "title": "jeanne.obj 3D model"}
+    )
+    assert not is_file_page(
+        file_like, {"url": "https://example.org/u/jeanne", "title": "jeanne.obj"}
+    )
+    plain = target(EntityKind.USERNAME, "jeanne.exemple")
+    assert not is_file_page(plain, {"url": "https://example.com/m/1", "title": "download"})
+    assert not is_file_page(target(EntityKind.NAME, "Jeanne.png"), {"url": "https://e.com/a.png"})
+
+
+def test_the_page_and_the_variants_know_the_same_file_extensions() -> None:
+    source = Path("web/src/lib/usernames.ts").read_text(encoding="utf-8")
+    listed = re.search(r"FILE_EXTENSIONS = new Set\(\s*\(([^)]*)\)", source)
+    assert listed is not None
+    assert set("".join(re.findall(r"'([^']*)'", listed.group(1))).split()) == FILE_EXTENSIONS
+
+
+@respx.mock
+async def test_pages_about_no_one_are_set_aside(http_client: httpx.AsyncClient) -> None:
+    respx.get(f"{INSTANCE}/search").mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json=results(
+                    {"url": "https://www.linkedin.com/pub/dir/Jeanne/Exemple", "title": "Jeanne"},
+                    {"url": "https://shop.example.com/p/1", "title": "Jeanne Exemple 12 €"},
+                    {"url": "https://club.example.org/1", "content": "Jeanne Exemple, trésorière"},
+                ),
+            ),
+            httpx.Response(200, json=results()),
+        ]
+    )
+    module = SearXNG()
+    ctx = FakeContext(module, http_client, preferences=WITH_INSTANCE)
+    findings = await run(module, ctx, target(EntityKind.NAME, "Jeanne"))
+
+    assert [f.value for f in findings] == ["https://club.example.org/1"]
+    assert ctx.notes == {"results": 3, "found": 1, "search_pages": 1, "shops": 1}
 
 
 def test_a_phone_is_found_however_it_is_written() -> None:

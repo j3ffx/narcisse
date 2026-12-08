@@ -4,7 +4,9 @@ SearXNG instance (a metasearch engine that runs on their machine: `narcisse sear
 Narcisse never asks a search engine itself; the instance does, as a browser would. Only results
 that do contain what was searched are kept, as traces to check: a page that names you may be
 about someone else. A name always followed by the same word on several pages (« Jeanne Exemple
-Martin ») is a namesake's longer name: those pages are set aside.
+Martin ») is a namesake's longer name: those pages are set aside. So are the pages that say
+nothing about anyone: a search's results or a directory of namesakes, a product for sale, and,
+for a username that reads as a file name (« jeanne.obj »), the pages about that file.
 """
 
 import re
@@ -12,7 +14,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING, Any, ClassVar
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from narcisse.domain import EntityKind
 from narcisse.engine.plugin import (
@@ -86,6 +88,104 @@ def longer_names(target: Target, result: dict[str, Any]) -> frozenset[str]:
     return frozenset(words)
 
 
+# Pages that say nothing about anyone, set aside before they become traces to sort. Each kind
+# is counted in the run's notes under its key.
+
+# A search or a directory of everyone with a name: « people named Jeanne Exemple ».
+# Not `s`: a shared post's address often carries one (`?s=20`).
+_SEARCH_PARAMS = frozenset({"q", "query", "search", "search_query", "searchterm", "keywords"})
+_SEARCH_SEGMENTS = frozenset({"search", "recherche"})
+_DIRECTORIES = {"linkedin.com": ("pub", "dir"), "facebook.com": ("public",)}
+
+
+def is_search_page(url: str) -> bool:
+    """A search's results or a directory of namesakes, on any site (a Wayback wildcard listing
+    included), rather than a page about someone."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower().removeprefix("www.").removeprefix("m.")
+    segments = [s.lower() for s in parts.path.split("/") if s]
+    if host == "web.archive.org" and "*" in parts.path:
+        return True
+    for site, prefix in _DIRECTORIES.items():
+        if (host == site or host.endswith(f".{site}")) and tuple(segments[: len(prefix)]) == prefix:
+            return True  # fr-fr.facebook.com, fr.linkedin.com…
+    if any(s.split(".")[0] in _SEARCH_SEGMENTS for s in segments):
+        return True
+    return any(k.lower() in _SEARCH_PARAMS for k, _ in parse_qsl(parts.query))
+
+
+# A shop's product: a name that is also a common word somewhere (« manteau », « nappe ») brings
+# back « Jeanne + word » for sale. A price alone isn't enough (a freelance's rates…).
+_CART = re.compile(
+    r"ajouter au panier|add to (?:cart|basket|bag)|in den warenkorb|buy it now|acheter maintenant"
+)
+_PRICE = re.compile(
+    r"(?:[€$£]\s?\d+(?:[.,]\d{1,2})?)|(?:\d+(?:[.,]\d{1,2})?\s?(?:€|\$|£|eur\b|euros?\b|usd\b))"
+)
+_SHOP_WORDS = re.compile(
+    r"\b(?:en stock|in stock|livraison|shipping|delivery|acheter|buy|prix|price|soldes|sale)\b"
+)
+_PRODUCT_PATH = re.compile(r"/(?:products?|produits?|p|dp|shop|boutique|store|items?)/")
+
+
+def is_shop_page(result: dict[str, Any]) -> bool:
+    """A product for sale, read from the result's address, title and extract."""
+    text = fold(" ".join(str(result.get(k) or "") for k in ("title", "content")))
+    if _CART.search(text):
+        return True
+    path = urlsplit(str(result.get("url") or "")).path.lower()
+    return bool(_PRICE.search(text)) and bool(
+        _PRODUCT_PATH.search(f"{path}/") or _SHOP_WORDS.search(text)
+    )
+
+
+# A username that reads as a file name (« jeanne.obj ») brings back pages about that file.
+# fmt: off
+FILE_EXTENSIONS = frozenset({
+    "3ds", "7z", "apk", "avi", "blend", "bmp", "csv", "dae", "doc", "docx", "exe", "fbx", "gif",
+    "glb", "gltf", "gz", "ico", "iso", "jpeg", "jpg", "json", "mkv", "mov", "mp3", "mp4", "mtl",
+    "obj", "pdf", "png", "ppt", "pptx", "rar", "stl", "svg", "tar", "tif", "tiff", "txt", "wav",
+    "webp", "xls", "xlsx", "xml", "zip",
+})
+# fmt: on
+
+_FILE_WORDS = re.compile(
+    r"\b(?:download|downloads|telecharger|telechargement|file|files|fichier|fichiers|3d|"
+    r"model|models|modele|texture|textures|kb|mb|ko|mo)\b"
+)
+
+
+def file_extension(username: str) -> str | None:
+    """The extension a username ends with, when it reads as a file name."""
+    stem, dot, extension = username.lower().rpartition(".")
+    return extension if dot and stem and extension in FILE_EXTENSIONS else None
+
+
+def is_file_page(target: Target, result: dict[str, Any]) -> bool:
+    """For a username that reads as a file name, a page about the file of that name."""
+    extension = file_extension(target.normalized) if target.kind == EntityKind.USERNAME else None
+    if extension is None:
+        return False
+    if urlsplit(str(result.get("url") or "")).path.lower().endswith(f".{extension}"):
+        return True
+    text = fold(" ".join(str(result.get(k) or "") for k in ("title", "content")))
+    return bool(_FILE_WORDS.search(text))
+
+
+def set_aside(target: Target, result: dict[str, Any]) -> str | None:
+    """Why a result is no trace (its key in the notes), or nothing. A profile is always kept."""
+    url = str(result.get("url") or "")
+    if is_search_page(url):
+        return "search_pages"
+    if is_profile(url):
+        return None
+    if is_file_page(target, result):
+        return "files"
+    if is_shop_page(result):
+        return "shops"
+    return None
+
+
 class SearXNG(SourceModule):
     meta: ClassVar[ModuleMeta] = ModuleMeta(
         name="searxng",
@@ -152,6 +252,7 @@ class SearXNG(SourceModule):
         # recurs (a namesake: « Elodie Exemple Martin » on ten pages); the others stream.
         held: list[tuple[dict[str, Any], frozenset[str]]] = []
         pages_naming: Counter[str] = Counter()
+        other: Counter[str] = Counter()  # set aside: searches, shops, files
         for page in range(1, PAGES + 1):
             await ctx.progress(page - 1, PAGES)
             try:
@@ -182,6 +283,9 @@ class SearXNG(SourceModule):
                 seen.add(url)
                 if not mentions(target, result):
                     continue
+                if aside := set_aside(target, result):
+                    other[aside] += 1
+                    continue
                 if longer := longer_names(target, result):
                     pages_naming.update(longer)
                     held.append((result, longer))
@@ -199,6 +303,7 @@ class SearXNG(SourceModule):
         notes = {"results": total, "found": kept}
         if dropped:
             notes["namesakes"] = dropped
+        notes.update(sorted(other.items()))
         await ctx.progress(PAGES, PAGES, notes)
 
 
