@@ -24,7 +24,7 @@
     "fix:dates": "node scripts/commit-date.mjs --fix"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.2"
   },
   "workspaces": [
     "web"
