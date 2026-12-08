@@ -4,7 +4,7 @@ Les changements de chaque version de Narcisse, la plus récente en premier. Les 
 [versionnage sémantique](https://semver.org/lang/fr/) : tant qu’ils commencent par 0, l’outil évolue
 encore beaucoup.
 
-## Prochaine version
+## 0.6.1 (2026-12-08)
 
 - Dans « À faire », un clic sur un niveau d’exposition (« 6 critique ») montre ces traces, chacune
   ouvrant ce qu’on peut en faire.

@@ -63,7 +63,7 @@ Pas encore d’installateur pour eux : les tests tournent sur ces systèmes, mai
 qui installe aussi Python. Puis :
 
 ```bash
-uv tool install https://github.com/j3ffx/narcisse/releases/download/v0.6.0/narcisse-0.6.0-py3-none-any.whl
+uv tool install https://github.com/j3ffx/narcisse/releases/download/v0.6.1/narcisse-0.6.1-py3-none-any.whl
 ```
 
 ```bash
