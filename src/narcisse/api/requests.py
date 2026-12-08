@@ -3,6 +3,7 @@ status, the reminder a month after sending, the check that the trace is gone, an
 exposure over time."""
 
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, Response
 from sqlalchemy import func, select
@@ -12,10 +13,12 @@ from narcisse.api.deps import ServicesDep
 from narcisse.api.remediation import request_out, trace_context
 from narcisse.domain import OPEN_REQUEST_STATUSES, EntityStatus, RequestStatus
 from narcisse.engine.events import Transaction
+from narcisse.engine.rescore import SECURE_LEAK, rescore
 from narcisse.errors import AppError, not_found
 from narcisse.remediation import follow, letters
 from narcisse.schemas import (
     DueOut,
+    EntityOut,
     ExposureOut,
     ExposurePoint,
     LetterOut,
@@ -28,11 +31,25 @@ from narcisse.storage.models import Entity, ExposureSnapshot, Profile, RemovalRe
 
 router = APIRouter(tags=["requests"])
 
+RiskLevelName = Literal["critical", "high", "medium", "low"]
+
 CLOSED = (RequestStatus.DONE, RequestStatus.REFUSED)
 
 
 def _emit(tx: Transaction, profile_id: int) -> None:
     tx.emit("requests.updated", {"profile_id": profile_id}, None)
+
+
+async def _rescore_leak(tx: Transaction, request: RemovalRequest) -> None:
+    """A leak's password changed (or not any more): its risk follows, on every page."""
+    if request.action != SECURE_LEAK:
+        return
+    await tx.session.flush()
+    for entity in await rescore(tx.session, request.profile_id, [request.entity_id]):
+        out = EntityOut.model_validate(entity)
+        tx.emit(
+            "entity.updated", {**out.model_dump(mode="json"), "profile_id": entity.profile_id}, None
+        )
 
 
 def _status(request: RemovalRequest, status: RequestStatus, now: datetime) -> None:
@@ -91,6 +108,7 @@ async def follow_action(entity_id: int, body: RequestIn, s: ServicesDep) -> Requ
             await tx.session.flush()
         except IntegrityError as exc:  # the same action followed twice at once
             raise AppError("request_exists", status=409) from exc
+        await _rescore_leak(tx, request)
         await tx.session.refresh(request, ["entity"])
         out = request_out(request, now)
         _emit(tx, request.profile_id)
@@ -113,6 +131,7 @@ async def update_request(request_id: int, body: RequestPatch, s: ServicesDep) ->
         if body.reminded:
             request.reminded_at = now
         request.updated_at = now
+        await _rescore_leak(tx, request)
         out = request_out(request, now)
         _emit(tx, request.profile_id)
     return out
@@ -125,6 +144,7 @@ async def stop_following(request_id: int, s: ServicesDep) -> Response:
         if request is None:
             raise not_found("request")
         await tx.session.delete(request)
+        await _rescore_leak(tx, request)
         _emit(tx, request.profile_id)
     return Response(status_code=204)
 
@@ -158,6 +178,17 @@ async def get_reminder(request_id: int, s: ServicesDep) -> dict[str, LetterOut]:
 async def check_request(request_id: int, s: ServicesDep) -> ScanDetail:
     """Runs again the searches that found the trace; their end says whether it is gone."""
     return await s.engine.start_check(request_id)
+
+
+@router.get("/profiles/{profile_id}/exposure/{level}")
+async def get_exposed(profile_id: int, level: RiskLevelName, s: ServicesDep) -> list[EntityOut]:
+    """The traces behind one count of the exposure."""
+    async with s.db.snapshot() as session:
+        if await session.get(Profile, profile_id) is None:
+            raise not_found("profile")
+        return [
+            EntityOut.model_validate(e) for e in await follow.exposed(session, profile_id, level)
+        ]
 
 
 @router.get("/profiles/{profile_id}/exposure")

@@ -19,6 +19,7 @@ rejected.
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from narcisse.domain import EntityKind, EntityStatus, ProfileKind
@@ -54,6 +55,8 @@ class Trace:
     attributes: Mapping[str, Any] = field(default_factory=dict)
     links: tuple[Link, ...] = ()
     profile_kind: ProfileKind = ProfileKind.PERSONAL
+    # A leak: the day the user said they changed the password it held (`secure_leak` done).
+    secured_on: date | None = None
 
 
 @dataclass(frozen=True)
@@ -297,7 +300,12 @@ def risk(trace: Trace, confidence_points: int) -> tuple[int, tuple[Reason, ...]]
     if trace.kind == EntityKind.LEAK:
         data = {str(item) for item in attributes.get("data") or []}
         if "mots de passe" in data and attributes.get("password_risk") in READABLE_PASSWORDS:
-            add("leaked_passwords", LEAKED_PASSWORDS)
+            # A leak can't be erased, but a changed password is worth nothing to whoever reads
+            # it: what else the leak holds still counts.
+            if trace.secured_on is None:
+                add("leaked_passwords", LEAKED_PASSWORDS)
+            else:
+                add("leak_secured", 0, day=trace.secured_on.isoformat())
         if data & IDENTITY_DATA:
             add("leaked_identity", LEAKED_IDENTITY)
     if attributes.get("birth"):

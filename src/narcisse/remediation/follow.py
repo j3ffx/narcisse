@@ -10,7 +10,7 @@ just those searches; any other scan of the profile checks the same way.
 from collections import Counter
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from narcisse.domain import (
@@ -142,18 +142,29 @@ def _slices(items: list[int]) -> list[list[int]]:
     return [items[i : i + SLICE] for i in range(0, len(items), SLICE)]
 
 
-async def exposure(session: AsyncSession, profile_id: int) -> tuple[dict[str, int], float]:
-    """How many of the profile's traces stand at each risk level, and the sum of their risks:
-    the user's own (or not rejected), still found in public, not the identity."""
-    rows = await session.execute(
-        select(Entity.risk).where(
-            Entity.profile_id == profile_id,
-            Entity.kind != EntityKind.IDENTITY,
-            Entity.status != EntityStatus.FALSE_POSITIVE,
-            Entity.gone_at.is_(None),
-            Entity.risk > 0,
-        )
+def _exposed(profile_id: int) -> tuple[ColumnElement[bool], ...]:
+    """The traces that expose the user: their own (or not rejected), still found in public,
+    not the identity."""
+    return (
+        Entity.profile_id == profile_id,
+        Entity.kind != EntityKind.IDENTITY,
+        Entity.status != EntityStatus.FALSE_POSITIVE,
+        Entity.gone_at.is_(None),
+        Entity.risk > 0,
     )
+
+
+async def exposed(session: AsyncSession, profile_id: int, level: str) -> list[Entity]:
+    """The traces counted at this risk level, the most exposing first."""
+    found = await session.scalars(
+        select(Entity).where(*_exposed(profile_id)).order_by(Entity.risk.desc(), Entity.id)
+    )
+    return [e for e in found if e.risk is not None and risk_level(e.risk) == level]
+
+
+async def exposure(session: AsyncSession, profile_id: int) -> tuple[dict[str, int], float]:
+    """How many of the profile's traces stand at each risk level, and the sum of their risks."""
+    rows = await session.execute(select(Entity.risk).where(*_exposed(profile_id)))
     counts: Counter[str] = Counter()
     total = 0.0
     for (risk,) in rows:

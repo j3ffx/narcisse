@@ -7,14 +7,18 @@ happened to, and their neighbours when a status changed.
 
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Sequence
+from datetime import date
 from typing import Any
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from narcisse.domain import EntityKind, EntityStatus, ProfileKind
+from narcisse.domain import EntityKind, EntityStatus, ProfileKind, RequestStatus
 from narcisse.engine.scoring import Link, Neighbour, Trace, score
-from narcisse.storage.models import Edge, Entity, Evidence, Profile
+from narcisse.storage.models import Edge, Entity, Evidence, Profile, RemovalRequest
+
+# The action that makes a leak harmless (remediation/actions.py).
+SECURE_LEAK = "secure_leak"
 
 # SQLite caps the number of bound parameters: ask in slices.
 SLICE = 900
@@ -80,6 +84,20 @@ async def rescore(
         for entity_id, module in rows:
             modules[entity_id].add(module)
 
+    # Leaks whose password the user changed: the action "secure_leak" marked done.
+    secured: dict[int, date] = {}
+    leaks = sorted(e.id for e in entities if e.kind == EntityKind.LEAK)
+    for part in _slices(leaks):
+        for request in await session.scalars(
+            select(RemovalRequest).where(
+                RemovalRequest.entity_id.in_(part),
+                RemovalRequest.action == SECURE_LEAK,
+                RemovalRequest.status == RequestStatus.DONE,
+            )
+        ):
+            if request.closed_at is not None:
+                secured[request.entity_id] = request.closed_at.date()
+
     links: defaultdict[int, list[Link]] = defaultdict(list)
     for edge in edges:
         if edge.source_id == edge.target_id:
@@ -115,6 +133,7 @@ async def rescore(
                 attributes=entity.attributes or {},
                 links=tuple(links[entity.id]),
                 profile_kind=profile_kind,
+                secured_on=secured.get(entity.id),
             )
         )
         reasons: dict[str, Any] = scores.reasons_json()
