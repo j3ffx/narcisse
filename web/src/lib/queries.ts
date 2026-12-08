@@ -80,6 +80,7 @@ export const keys = {
   remediation: (id: number) => ['remediation', id] as const,
   requests: (profileId: number) => ['requests', profileId] as const,
   exposure: (profileId: number) => ['exposure', profileId] as const,
+  exposed: (profileId: number, level: string) => ['exposure', profileId, level] as const,
   assistant: ['assistant'] as const,
   annotations: (entityId: number) => ['annotations', entityId] as const,
   triage: (profileId: number) => ['triage', profileId] as const,
@@ -154,6 +155,14 @@ export const useReminder = (requestId: number, enabled: boolean) =>
     queryFn: () => get<Partial<Record<Lang, Letter>>>(`/requests/${requestId}/reminder`),
     enabled,
     staleTime: 0,
+  });
+
+/** The traces behind one count of the exposure, asked once the user opens it. */
+export const useExposed = (profileId: number, level: string, open: boolean) =>
+  useQuery({
+    queryKey: keys.exposed(profileId, level),
+    queryFn: () => get<Entity[]>(`/profiles/${profileId}/exposure/${level}`),
+    enabled: open,
   });
 
 function requestsChanged(client: QueryClient, profileId: number) {

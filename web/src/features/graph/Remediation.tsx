@@ -14,12 +14,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/errors';
-import { useFollowAction, useRemediation } from '@/lib/queries';
+import { useFollowAction, useRemediation, useStopFollowing } from '@/lib/queries';
 import {
   DIFFICULTY_LABELS,
   LETTER_LABELS,
   actionText,
   checkText,
+  formatDay,
   letterText,
   mailtoHref,
   requestSummary,
@@ -29,6 +30,7 @@ import {
   CheckIcon,
   CopyIcon,
   ExternalLinkIcon,
+  KeyRoundIcon,
   ListPlusIcon,
   MailIcon,
   PenLineIcon,
@@ -82,6 +84,7 @@ function ActionItem({ action, entityId }: { action: Action; entityId: number }) 
   const service = action.service;
   const follow = useFollowAction(entityId);
   const request = action.request;
+  const stop = useStopFollowing(request?.profile_id ?? 0);
   return (
     <li className="grid gap-1.5 rounded-lg border p-3 text-sm" data-testid="action">
       <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -116,6 +119,17 @@ function ActionItem({ action, entityId }: { action: Action; entityId: number }) 
           </Button>
         )}
         {action.letter && action.letters.fr && <LetterDialog action={action} entityId={entityId} />}
+        {action.code === 'secure_leak' && request?.status !== 'done' && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={follow.isPending}
+            onClick={() => follow.mutate({ action: action.code, status: 'done' })}
+          >
+            <KeyRoundIcon aria-hidden />
+            {t().remediation.passwordChanged}
+          </Button>
+        )}
         {!request && (
           <Button
             size="sm"
@@ -133,19 +147,33 @@ function ActionItem({ action, entityId }: { action: Action; entityId: number }) 
           </Button>
         )}
       </div>
-      {request && (
-        <p className="text-xs" data-testid="followed">
-          <span className="font-medium">{t().remediation.followed}</span>
-          {lang() === 'fr' ? ' : ' : ': '}
-          {requestSummary(request)}
-          {checkText(request) ? ` · ${checkText(request)}` : '.'}{' '}
-          <Link
-            href={`/profils/${request.profile_id}/a-faire`}
+      {request && action.code === 'secure_leak' && request.status === 'done' ? (
+        <p className="text-xs" data-testid="password-changed">
+          {t().remediation.passwordChangedOn(formatDay(request.closed_at ?? request.updated_at))}{' '}
+          <button
+            type="button"
             className="underline underline-offset-2"
+            disabled={stop.isPending}
+            onClick={() => stop.mutate(request.id)}
           >
-            {t().remediation.seeToDo}
-          </Link>
+            {t().remediation.undo}
+          </button>
         </p>
+      ) : (
+        request && (
+          <p className="text-xs" data-testid="followed">
+            <span className="font-medium">{t().remediation.followed}</span>
+            {lang() === 'fr' ? ' : ' : ': '}
+            {requestSummary(request)}
+            {checkText(request) ? ` · ${checkText(request)}` : '.'}{' '}
+            <Link
+              href={`/profils/${request.profile_id}/a-faire`}
+              className="underline underline-offset-2"
+            >
+              {t().remediation.seeToDo}
+            </Link>
+          </p>
+        )
       )}
       {action.links.length > 0 && (
         <ul className="grid gap-0.5 text-xs">

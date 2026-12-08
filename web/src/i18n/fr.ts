@@ -26,6 +26,13 @@ const kinds: Record<EntityKind, string> = {
 };
 
 const str = (value: unknown) => (typeof value === 'string' ? value : '');
+/** A day (ISO date) written out, as reasons carry it. */
+const longDay = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 const host = (p: Params) => (typeof p.host === 'string' ? p.host : 'La source');
 
 export const fr = {
@@ -362,6 +369,8 @@ export const fr = {
       not_public: () => 'Trouvé nulle part en public pour l’instant.',
       kind: (p) => `${kinds[str(p.kind) as EntityKind] ?? 'Trace'} : exposition de base.`,
       leaked_passwords: () => 'Les mots de passe de cette fuite sont lisibles.',
+      leak_secured: (p) =>
+        `Tu as changé ce mot de passe le ${longDay(str(p.day))} : ses mots de passe ne comptent plus.`,
       leaked_identity: () => 'Cette fuite contient des pièces d’identité ou des données bancaires.',
       birth_published: () => 'Le registre publie un mois et une année de naissance.',
       adult_site: () => 'Un compte sur un site adulte.',
@@ -505,6 +514,9 @@ export const fr = {
     exposureIntro:
       'Les traces qui sont à toi (ou pas encore triées) et que l’on trouve encore en public, par niveau de risque. Une trace qu’un scan ne trouve plus après ta demande en sort.',
     byLevel: 'Traces par niveau de risque',
+    seeThem: ' : voir ces traces',
+    levelTraces: (level: string) => `Traces au risque ${level}`,
+    loadingLevel: 'Chargement des traces…',
     counts: (traces: number, running: number, due: number, gone: number) =>
       `${traces} trace${traces > 1 ? 's' : ''} exposée${traces > 1 ? 's' : ''} · ${running} demande${running > 1 ? 's' : ''} en cours` +
       (due > 0 ? ` · ${due} à relancer` : '') +
@@ -843,6 +855,10 @@ export const fr = {
     openPage: 'Ouvrir la page',
     added: 'Ajoutée à « À faire ».',
     addToDo: 'Ajouter à « À faire »',
+    passwordChanged: 'J’ai changé ce mot de passe',
+    passwordChangedOn: (day: string) =>
+      `Mot de passe changé le ${day} : cette fuite ne compte plus ses mots de passe.`,
+    undo: 'Annuler',
     followed: 'Suivie',
     seeToDo: 'Voir dans « À faire »',
     request: 'Demande',

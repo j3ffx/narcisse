@@ -18,6 +18,13 @@ const kinds: Record<EntityKind, string> = {
 };
 
 const str = (value: unknown) => (typeof value === 'string' ? value : '');
+/** A day (ISO date) written out, as reasons carry it. */
+const longDay = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 const host = (p: Params) => (typeof p.host === 'string' ? p.host : 'The source');
 const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -344,6 +351,8 @@ export const en: Messages = {
       not_public: () => 'Found nowhere in public for now.',
       kind: (p) => `${kinds[str(p.kind) as EntityKind] ?? 'Trace'}: base exposure.`,
       leaked_passwords: () => 'The passwords of this breach are readable.',
+      leak_secured: (p) =>
+        `You changed this password on ${longDay(str(p.day))}: its passwords no longer count.`,
       leaked_identity: () => 'This breach holds identity documents or bank details.',
       birth_published: () => 'The register publishes a month and year of birth.',
       adult_site: () => 'An account on an adult site.',
@@ -483,6 +492,9 @@ export const en: Messages = {
     exposureIntro:
       'The traces that are yours (or not sorted yet) and still found in public, by risk level. A trace a scan no longer finds after your request leaves it.',
     byLevel: 'Traces by risk level',
+    seeThem: ': see these traces',
+    levelTraces: (level: string) => `Traces at ${level} risk`,
+    loadingLevel: 'Loading the traces…',
     counts: (traces: number, running: number, due: number, gone: number) =>
       `${traces} trace${traces === 1 ? '' : 's'} exposed · ${running} request${running === 1 ? '' : 's'} under way` +
       (due > 0 ? ` · ${due} to remind` : '') +
@@ -815,6 +827,10 @@ export const en: Messages = {
     openPage: 'Open the page',
     added: 'Added to “To do”.',
     addToDo: 'Add to “To do”',
+    passwordChanged: 'I changed this password',
+    passwordChangedOn: (day: string) =>
+      `Password changed on ${day}: this breach no longer counts its passwords.`,
+    undo: 'Undo',
     followed: 'Followed',
     seeToDo: 'See in “To do”',
     request: 'Request',

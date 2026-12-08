@@ -15,6 +15,7 @@ import { LevelDot } from '@/features/graph/Scores';
 import { errorMessage } from '@/lib/errors';
 import {
   useCheckRequest,
+  useExposed,
   useExposure,
   useReminder,
   useRequests,
@@ -30,7 +31,8 @@ import {
   mailtoHref,
   requestSummary,
 } from '@/lib/remediation';
-import { RISK_LEVEL_LABELS, type RiskLevel } from '@/lib/scores';
+import { KIND_LABELS } from '@/lib/labels';
+import { RISK_LEVEL_LABELS, points, type RiskLevel } from '@/lib/scores';
 import type { Exposure, FollowedRequest, Lang, RequestStatus } from '@/lib/types';
 import { BellRingIcon, CopyIcon, MailIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -45,7 +47,7 @@ export function Requests({ profileId }: { profileId: number }) {
   const exposure = useExposure(profileId);
   return (
     <div className="grid gap-8">
-      {exposure.data && <ExposureSummary exposure={exposure.data} />}
+      {exposure.data && <ExposureSummary profileId={profileId} exposure={exposure.data} />}
       {exposure.isError && <p role="alert">{errorMessage(exposure.error)}</p>}
       {requests.isPending && <Pending label={t().requests.loading} />}
       {requests.isError && <p role="alert">{errorMessage(requests.error)}</p>}
@@ -54,8 +56,9 @@ export function Requests({ profileId }: { profileId: number }) {
   );
 }
 
-function ExposureSummary({ exposure }: { exposure: Exposure }) {
+function ExposureSummary({ profileId, exposure }: { profileId: number; exposure: Exposure }) {
   const id = useId();
+  const [opened, setOpened] = useState<RiskLevel | null>(null);
   const traces = LEVELS.reduce((sum, level) => sum + (exposure.levels[level] ?? 0), 0);
   return (
     <section aria-labelledby={`${id}-title`} className="grid gap-3" data-testid="exposure">
@@ -66,20 +69,34 @@ function ExposureSummary({ exposure }: { exposure: Exposure }) {
         <p className="text-sm text-muted-foreground">{t().requests.exposureIntro}</p>
       </div>
       <div className="flex flex-wrap items-end gap-6">
-        <ul className="flex flex-wrap gap-4" aria-label={t().requests.byLevel}>
-          {LEVELS.map((level) => (
-            <li key={level} className="grid gap-0.5" data-level={level}>
-              <span className="font-heading text-2xl font-semibold">
-                {exposure.levels[level] ?? 0}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                <LevelDot level={level} />
-                {RISK_LEVEL_LABELS[level]}
-              </span>
-            </li>
-          ))}
+        <ul className="flex flex-wrap gap-2" aria-label={t().requests.byLevel}>
+          {LEVELS.map((level) => {
+            const count = exposure.levels[level] ?? 0;
+            return (
+              <li key={level} data-level={level}>
+                <button
+                  type="button"
+                  className="grid gap-0.5 rounded-lg px-2 py-1 text-left hover:bg-muted disabled:hover:bg-transparent aria-expanded:bg-muted"
+                  disabled={count === 0}
+                  aria-expanded={opened === level}
+                  aria-controls={`${id}-traces`}
+                  onClick={() => setOpened(opened === level ? null : level)}
+                >
+                  <span className="font-heading text-2xl font-semibold">{count}</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <LevelDot level={level} />
+                    {RISK_LEVEL_LABELS[level]}
+                    <span className="sr-only">{t().requests.seeThem}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
         <History exposure={exposure} />
+      </div>
+      <div id={`${id}-traces`}>
+        {opened && <LevelTraces profileId={profileId} level={opened} />}
       </div>
       <p className="text-sm text-muted-foreground">
         {t().requests.counts(
@@ -90,6 +107,34 @@ function ExposureSummary({ exposure }: { exposure: Exposure }) {
         )}
       </p>
     </section>
+  );
+}
+
+/** The traces counted at one level, each opening its details (and what to do about it). */
+function LevelTraces({ profileId, level }: { profileId: number; level: RiskLevel }) {
+  const traces = useExposed(profileId, level, true);
+  if (traces.isPending) return <Pending label={t().requests.loadingLevel} />;
+  if (traces.isError) return <p role="alert">{errorMessage(traces.error)}</p>;
+  return (
+    <ul
+      className="grid gap-1 rounded-lg border p-2 text-sm"
+      aria-label={t().requests.levelTraces(RISK_LEVEL_LABELS[level])}
+      data-testid="exposed"
+    >
+      {traces.data.map((trace) => (
+        <li key={trace.id}>
+          <Link
+            href={`/profils/${profileId}/liste?trace=${trace.id}`}
+            className="flex flex-wrap items-baseline gap-x-2 rounded px-2 py-1 hover:bg-muted"
+          >
+            <span className="font-medium break-all">{trace.display}</span>
+            <span className="text-xs text-muted-foreground">
+              {KIND_LABELS[trace.kind]} · {points(trace.risk ?? 0)}/100
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
