@@ -4,6 +4,15 @@ Les changements de chaque version de Narcisse, la plus récente en premier. Les 
 [versionnage sémantique](https://semver.org/lang/fr/) : tant qu’ils commencent par 0, l’outil évolue
 encore beaucoup.
 
+## Prochaine version
+
+- La recherche web écarte les pages qui ne disent rien de toi, et le résumé du scan les compte :
+  - les recherches et les annuaires d’homonymes (« personnes nommées … » sur LinkedIn ou
+    Facebook, une recherche Scribd ou archive.org, une liste d’archives de la Wayback Machine) ;
+  - les produits en vente, quand ton nom est aussi un mot courant (« Prénom + manteau ») ;
+  - pour un pseudo qui ressemble à un nom de fichier (`jeanne.obj`), les pages de ce fichier.
+- « Variantes » ne propose plus un pseudo qui ressemble à un nom de fichier.
+
 ## 0.6.0 (2026-12-07)
 
 Ton propre assistant peut se brancher sur Narcisse, et les scans trouvent moins de fausses pistes.
