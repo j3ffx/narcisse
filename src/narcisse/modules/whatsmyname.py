@@ -4,7 +4,9 @@ One page per site, asked once, without logging in: the list says, for each site,
 "this account exists" and which means "it doesn't". Narcisse never gets past an anti-bot defence:
 sites marked as behind a captcha or a proof-of-work challenge are skipped, and a challenge page
 counts as "couldn't tell". Its User-Agent stays honest, so sites that only answer browsers count
-as "couldn't tell" too.
+as "couldn't tell" too. A site that finds the account is asked once more for a name nobody has
+(the username with random characters added): if it finds that one too, it says yes to any name,
+or reads only the start of it (Calendly stops at the first dot), and its answer is set aside.
 
 Data: WhatsMyName (https://github.com/WebBreacher/WhatsMyName), CC BY-SA 4.0, Micah Hoffman and
 contributors; copy in `data/wmn-data.json`, refreshed by `scripts/update-wmn.py`.
@@ -12,8 +14,10 @@ contributors; copy in `data/wmn-data.json`, refreshed by `scripts/update-wmn.py`
 
 import asyncio
 import json
+import secrets
+import string
 from collections import Counter
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -52,6 +56,13 @@ class Verdict(StrEnum):
     UNCERTAIN = "uncertain"  # an answer the list doesn't describe
     BLOCKED = "blocked"  # an anti-bot challenge
     UNREACHABLE = "unreachable"  # no answer, an error, a rate limit
+    LENIENT = "lenient"  # found, but a name nobody has is found too
+
+
+def witness_for(username: str) -> str:
+    """A name nobody has: the username with random characters added after it."""
+    alphabet = string.ascii_lowercase + string.digits
+    return username + "".join(secrets.choice(alphabet) for _ in range(8))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -170,8 +181,11 @@ class WhatsMyName(SourceModule):
         data_source="https://github.com/WebBreacher/WhatsMyName",
     )
 
-    def __init__(self, sites: list[Site] | None = None) -> None:
+    def __init__(
+        self, sites: list[Site] | None = None, witness: Callable[[str], str] = witness_for
+    ) -> None:
         self.sites = SITES if sites is None else sites
+        self.witness = witness
 
     async def run(self, ctx: ModuleContext, target: Target) -> AsyncIterator[Finding]:
         username = target.value
@@ -205,7 +219,7 @@ class WhatsMyName(SourceModule):
                 site, verdict = await next_one
                 done.add(site.name)
                 notes["checked" if verdict != Verdict.UNREACHABLE else "unreachable"] += 1
-                if verdict in (Verdict.BLOCKED, Verdict.UNCERTAIN):
+                if verdict in (Verdict.BLOCKED, Verdict.UNCERTAIN, Verdict.LENIENT):
                     notes[verdict.value] += 1
                 if verdict == Verdict.FOUND:
                     notes["found"] += 1
@@ -219,6 +233,14 @@ class WhatsMyName(SourceModule):
         await ctx.progress(total, total, dict(notes))
 
     async def _check(self, ctx: ModuleContext, site: Site, username: str) -> Verdict:
+        verdict = await self._verdict(ctx, site, username)
+        if verdict == Verdict.FOUND:
+            witness = await self._verdict(ctx, site, self.witness(username))
+            if witness == Verdict.FOUND:
+                return Verdict.LENIENT
+        return verdict
+
+    async def _verdict(self, ctx: ModuleContext, site: Site, username: str) -> Verdict:
         url = site.url(site.check_url, username)
         if not host_declared(urlsplit(url).hostname or "", self.meta.hosts):
             # A username with a dot, put in a host name, makes another subdomain level.

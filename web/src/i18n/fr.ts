@@ -119,6 +119,7 @@ export const fr = {
     ['checked', (n) => `${n} vérifié${n > 1 ? 's' : ''}`],
     ['found', (n) => `${n} trouvé${n > 1 ? 's' : ''}`],
     ['uncertain', (n) => `${n} indéterminé${n > 1 ? 's' : ''}`],
+    ['lenient', (n) => `${n} écarté${n > 1 ? 's' : ''} (le site dit oui à tous les noms)`],
     ['blocked', (n) => `${n} bloqué${n > 1 ? 's' : ''} par un anti-robot`],
     ['unreachable', (n) => `${n} injoignable${n > 1 ? 's' : ''}`],
     ['skipped', (n) => `${n} ignoré${n > 1 ? 's' : ''} (captcha)`],

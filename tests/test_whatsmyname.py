@@ -15,6 +15,7 @@ from narcisse.modules.whatsmyname import (
     WhatsMyName,
     host_pattern,
     judge,
+    witness_for,
 )
 from narcisse.preferences import Preferences
 from tests.fakes import said
@@ -46,7 +47,7 @@ def module(*sites: Site) -> WhatsMyName:
     class OnTheseSites(WhatsMyName):
         meta = replace(WhatsMyName.meta, hosts=tuple(host_pattern(s.check_url) for s in sites))
 
-    return OnTheseSites(list(sites))
+    return OnTheseSites(list(sites), witness=lambda username: f"{username}zz9")
 
 
 def test_the_list_is_usable_and_every_host_is_declared() -> None:
@@ -102,6 +103,7 @@ async def test_accounts_are_found_and_the_run_reports_what_it_could_not_tell(
         403, headers={"cf-mitigated": "challenge"}
     )
     respx.get("https://down.example.net/jeanne.exemple").respond(500)
+    respx.route().respond(404)  # the names nobody has
     m = module(*sites)
     ctx = FakeContext(m, http_client, preferences=Preferences(exclude_adult=True))
 
@@ -129,6 +131,7 @@ async def test_adult_sites_are_checked_and_labelled_unless_excluded(
 ) -> None:
     m = module(site("Adulte", "https://adult.example.com/{account}", category="xx NSFW xx"))
     respx.get("https://adult.example.com/jeanne").respond(200, text="profile-of")
+    respx.route().respond(404)
     [finding] = await run(m, FakeContext(m, http_client), target(EntityKind.USERNAME, "jeanne"))
     assert finding.attributes["adult"] is True
     assert "(site adulte)" in said(finding)
@@ -145,6 +148,7 @@ async def test_only_neutral_headers_are_sent_and_the_user_agent_stays_honest(
     )
     m = module(raw)
     route = respx.get("https://api.example.org/users/jeanne").respond(200, text="profile-of")
+    respx.route().respond(404)
     await run(m, FakeContext(m, http_client), target(EntityKind.USERNAME, "jeanne"))
     sent = route.calls.last.request.headers
     assert sent["User-Agent"] == USER_AGENT
@@ -158,6 +162,7 @@ async def test_an_unexpected_redirect_is_followed_once(http_client: httpx.AsyncC
         301, headers={"Location": "https://moved.example.org/jeanne"}
     )
     respx.get("https://moved.example.org/jeanne").respond(200, text="profile-of")
+    respx.route().respond(404)
     found = await run(m, FakeContext(m, http_client), target(EntityKind.USERNAME, "jeanne"))
     assert len(found) == 1
 
@@ -190,3 +195,33 @@ async def test_a_resumed_run_skips_the_sites_already_checked(
     assert [c.request.url.host for c in respx.calls] == ["photos.example.net"]
     assert ctx.notes == {"checked": 2, "found": 1}
     assert ctx.progressed[-1] == (2, 2)
+
+
+@respx.mock
+async def test_a_site_that_finds_a_name_nobody_has_is_set_aside(
+    http_client: httpx.AsyncClient,
+) -> None:
+    # Calendly reads a username only up to its first dot: "jeanne.exemple" is found as "jeanne".
+    m = module(
+        site("Agenda", "https://agenda.example.com/api/{account}"),
+        site("Forum", "https://forum.example.org/u/{account}"),
+    )
+    respx.get(url__regex=r"^https://agenda\.example\.com/api/jeanne\.").respond(
+        200, text="profile-of"
+    )
+    respx.get("https://forum.example.org/u/jeanne.exemple").respond(200, text="profile-of")
+    witness = respx.get("https://forum.example.org/u/jeanne.exemplezz9").respond(404)
+    ctx = FakeContext(m, http_client)
+
+    found = await run(m, ctx, target(EntityKind.USERNAME, "jeanne.exemple"))
+
+    assert [f.value for f in found] == ["https://forum.example.org/u/jeanne.exemple"]
+    assert witness.call_count == 1
+    assert ctx.notes == {"checked": 2, "found": 1, "lenient": 1}
+
+
+def test_the_name_nobody_has_starts_with_the_username_and_changes_each_time() -> None:
+    first, second = witness_for("jeanne"), witness_for("jeanne")
+    assert first.startswith("jeanne")
+    assert len(first) == len("jeanne") + 8
+    assert first != second

@@ -110,6 +110,7 @@ export const en: Messages = {
     ['checked', (c) => `${c} checked`],
     ['found', (c) => `${c} found`],
     ['uncertain', (c) => `${c} undetermined`],
+    ['lenient', (c) => `${c} set aside (the site says yes to any name)`],
     ['blocked', (c) => `${c} blocked by an anti-bot`],
     ['unreachable', (c) => `${c} unreachable`],
     ['skipped', (c) => `${c} skipped (captcha)`],
