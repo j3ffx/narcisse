@@ -570,6 +570,14 @@ export const fr = {
       title: 'Demander au site d’effacer la page',
       what: 'Écris au responsable du site (mentions légales, page « données personnelles »).',
     },
+    ask_author: {
+      title: 'Demander à l’auteur de retirer ce qui te concerne',
+      what: 'Narcisse a trouvé cette page par une recherche, pas depuis un de tes pseudos : elle te mentionne sans être forcément ton compte (un proche, une école, un groupe…). Écris à qui l’a publiée ; sans réponse, demande l’effacement au site.',
+    },
+    delete_account_if_yours: {
+      title: 'Si ce compte est le tien, le supprimer',
+      what: 'Va sur la page de suppression du site, connecté à ce compte.',
+    },
     dereference: {
       title: 'Faire déréférencer la page',
       what: 'Même si la page reste, les moteurs de recherche peuvent cesser de la montrer quand on cherche ton nom. Colle le texte préparé dans leur formulaire.',

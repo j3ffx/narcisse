@@ -21,6 +21,8 @@ from narcisse.remediation.knowledge import Guide, Service, guide, host_of, servi
 
 # Relations that say a public commit or profile shows this address.
 COMMIT_RELATIONS = frozenset({"commits_as", "shows_email"})
+# The relation of a page a web search found: it names the user, whoever published it.
+MENTION_RELATIONS = frozenset({"mentioned_on"})
 GRAVATAR = "https://gravatar.com/"
 ARCHIVE = "https://web.archive.org/"
 
@@ -111,12 +113,42 @@ def _for_service(service: Service) -> Action:
     )
 
 
-def _ask_site(letter: str = "erasure") -> Action:
-    return Action(code="ask_site", letter=letter, links=(guide("cnil_find_contact"),))
+def _ask_site(service: Service | None = None) -> Action:
+    return Action(
+        code="ask_site",
+        service=service,
+        email=service.email if service else None,
+        letter="erasure",
+        links=(guide("cnil_find_contact"),),
+    )
 
 
-def _page(url: str, account: bool) -> list[Action]:
+def _only_mentioned(facts: TraceFacts) -> bool:
+    """Found only by a web search, not from one of the user's usernames or profiles: a page that
+    names them may belong to someone else (a relative, a school, a group)."""
+    return bool(facts.relations & MENTION_RELATIONS) and facts.relations <= (
+        MENTION_RELATIONS | ARCHIVE_RELATIONS
+    )
+
+
+def _page(facts: TraceFacts) -> list[Action]:
+    url = facts.normalized
+    account = facts.kind == EntityKind.ACCOUNT
     service = service_for_url(url)
+    on_platform = service is not None and service.category == "account"
+    if _only_mentioned(facts) and (on_platform or (account and service is None)):
+        # Someone's page on a platform: its author can take it down, else the site must erase it.
+        actions = [Action(code="ask_author", url=url), _ask_site(service)]
+        if account and (service is None or service.difficulty != "impossible"):
+            actions.append(
+                Action(
+                    code="delete_account_if_yours",
+                    service=service,
+                    url=service.url if service else None,
+                    letter="account_deletion",
+                )
+            )
+        return actions
     if service is not None:
         return [_for_service(service)]
     if account:
@@ -154,7 +186,7 @@ def actions_for(facts: TraceFacts) -> list[Action]:
 
     match facts.kind:
         case EntityKind.ACCOUNT | EntityKind.URL:
-            actions += _page(facts.normalized, account=facts.kind == EntityKind.ACCOUNT)
+            actions += _page(facts)
             if host_of(facts.normalized) not in ("archive.org", "web.archive.org"):
                 actions.append(_dereference())
         case EntityKind.LEAK:

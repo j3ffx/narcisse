@@ -117,6 +117,79 @@ def test_an_account_on_an_unknown_site() -> None:
     assert codes(facts()) == [("delete_account_unknown", None), ("dereference", None)]
 
 
+def test_a_page_a_search_found_on_a_platform_is_not_the_users_account() -> None:
+    # A post or a relative's page that names the user: ask its author, else the site.
+    page = facts(
+        K.URL,
+        "https://github.com/ecole-exemple/annuaire",
+        modules=("searxng",),
+        relations=("mentioned_on",),
+    )
+    author, site, dereference = actions_for(page)
+    assert (author.code, author.url) == ("ask_author", "https://github.com/ecole-exemple/annuaire")
+    assert (site.code, site.letter) == ("ask_site", "erasure")
+    assert site.service is not None
+    assert site.service.name == "GitHub"
+    assert dereference.code == "dereference"
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        (
+            "https://github.com/paul-exemple",
+            [
+                ("ask_author", None),
+                ("ask_site", "erasure"),
+                ("delete_account_if_yours", "account_deletion"),
+                ("dereference", "dereference"),
+            ],
+        ),
+        (
+            "https://forum.example.org/u/paul",
+            [
+                ("ask_author", None),
+                ("ask_site", "erasure"),
+                ("delete_account_if_yours", "account_deletion"),
+                ("dereference", "dereference"),
+            ],
+        ),
+        # Gravatar deletes no account: erasing is what is left.
+        (
+            "https://gravatar.com/paul",
+            [("ask_author", None), ("ask_site", "erasure"), ("dereference", "dereference")],
+        ),
+    ],
+)
+def test_a_profile_only_a_search_found_may_be_someone_elses(
+    url: str, expected: list[tuple[str, str | None]]
+) -> None:
+    trace = facts(K.ACCOUNT, url, modules=("searxng",), relations=("mentioned_on",))
+    assert [(a.code, a.letter) for a in actions_for(trace)] == expected
+
+
+def test_a_profile_one_of_the_users_names_leads_to_is_theirs_to_delete() -> None:
+    trace = facts(
+        normalized="https://github.com/jeanne",
+        modules=("whatsmyname", "searxng"),
+        relations=("has_account", "mentioned_on"),
+    )
+    assert [a.code for a in actions_for(trace)] == ["delete_account", "dereference"]
+
+
+def test_a_page_a_search_found_on_an_unknown_site_is_the_sites_to_erase() -> None:
+    page = facts(
+        K.URL,
+        "https://blog.example.org/2020/jeanne",
+        modules=("searxng",),
+        relations=("mentioned_on",),
+    )
+    assert [(a.code, a.letter) for a in actions_for(page)] == [
+        ("ask_site", "erasure"),
+        ("dereference", "dereference"),
+    ]
+
+
 @pytest.mark.parametrize(
     ("url", "code", "letter"),
     [

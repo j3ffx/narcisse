@@ -548,6 +548,14 @@ export const en: Messages = {
       title: 'Ask the site to erase the page',
       what: 'Write to the person in charge of the site (legal notice, “personal data” page).',
     },
+    ask_author: {
+      title: 'Ask the author to take down what concerns you',
+      what: 'Narcisse found this page through a search, not from one of your usernames: it mentions you without necessarily being your account (a relative, a school, a group…). Write to whoever published it; if they don’t answer, ask the site to erase it.',
+    },
+    delete_account_if_yours: {
+      title: 'If this account is yours, delete it',
+      what: 'Go to the site’s deletion page, logged in to this account.',
+    },
     dereference: {
       title: 'Have the page delisted',
       what: 'Even if the page stays, search engines may stop showing it when someone searches your name. Paste the prepared text into their form.',
